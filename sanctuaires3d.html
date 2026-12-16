@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le tabernacle et le Temple en 3D</title>
+<meta name="claude:search" content="Reconstitution 3D interactive du tabernacle de Moïse et du Temple de Salomon, à l'échelle en coudées. On tourne autour des bâtiments, on coupe les murs pour voir l'intérieur, on clique sur chaque objet (arche de l'alliance, chandelier, table des pains, autel d'airain, mer d'airain, colonnes Jakin et Boaz, chérubins) pour lire sa fiche, et on suit des visites guidées animées : le chemin vers la présence de Dieu, le Jour des Expiations, la visite du Temple, de la dédicace à la ruine. Maquette 3D biblique, sanctuaire, Jérusalem, mont Morija.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131117);--panel:light-dark(#f6f1e6,#1c1820);--ink:light-dark(#1f1a16,#eee8e0);--mut:light-dark(#685e52,#ada395);--line:light-dark(#dccfb8,#3a332c);
+--red:light-dark(#9e1430,#e5506b);--redbg:light-dark(#7d0f24,#4a0a17);--gold:#d4a419;--link:light-dark(#1f3f99,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--redbg);color:#fff;padding:14px 20px}
+header div{max-width:1680px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font:700 clamp(24px,3.4vw,40px)/1.05 Cinzel,Georgia,serif;margin:0}
+header p{margin:0;opacity:.9;font-size:15px;max-width:66ch}
+main{max-width:1680px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+#stage{position:relative;height:calc(100vh - 82px);min-height:460px;background:#bcd6e8;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.tb{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}
+.tb>*{pointer-events:auto}
+.seg{display:flex;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.seg button{border-radius:0;border:0}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tb>button{box-shadow:0 2px 10px rgba(0,0,0,.18);border:0}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2}
+#labels button{position:absolute;left:0;top:0;min-height:30px;padding:2px 10px;font-size:13.5px;border-radius:15px;border:0;background:rgba(255,253,246,.92);color:#1f1a16;box-shadow:0 1px 6px rgba(0,0,0,.25);pointer-events:auto;white-space:nowrap;transform:translate(-50%,-100%)}
+#labels button.on{background:var(--gold)}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px "Source Sans 3",sans-serif;color:#1f1a16;z-index:4;background:#bcd6e8;text-align:center;padding:20px}
+.hint{position:absolute;left:10px;bottom:10px;z-index:3;font-size:13px;background:rgba(255,253,246,.85);color:#1f1a16;padding:4px 10px;border-radius:8px}
+aside{padding:14px 18px 22px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 82px);min-height:520px;overflow:auto;background:var(--panel)}
+aside>*{flex-shrink:0}
+h2{font:700 15px "Source Sans 3",sans-serif;margin:4px 0 0;color:var(--mut)}
+.tours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tours button{min-height:52px;line-height:1.15;font-size:14.5px;padding:4px 10px}
+.ctrl{display:flex;gap:8px;align-items:center}
+#play{background:var(--red);border-color:var(--red);color:#fff;min-width:112px}
+#stepn{font-size:14px;color:var(--mut);margin-left:auto}
+.step{background:var(--bg);border-left:4px solid var(--red);border-radius:4px 10px 10px 4px;padding:12px 14px}
+.step h3{font:700 21px/1.15 Cinzel,Georgia,serif;margin:0 0 6px}
+.step p{margin:0}
+.ref{font-size:14px;color:var(--link);font-weight:600;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;font-size:14px;padding:0 11px;border-radius:19px}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#1f1a16}
+.card{background:var(--bg);border-radius:12px;border:1px solid var(--line);padding:14px 16px}
+.card h3{font:700 25px/1.1 Cinzel,Georgia,serif;margin:0 0 8px}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-size:13px;font-weight:700;color:var(--mut)}
+.card dd{margin:0}
+.card dd.nt{border-left:3px solid var(--gold);padding-left:10px}
+.cmp{display:grid;gap:10px}
+.cmp>div>b{font-size:14px}
+.cmp .r{display:grid;grid-template-columns:84px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13.5px;color:var(--mut)}
+.cmp i{display:block;height:11px;border-radius:6px;background:#b89462}
+.cmp .r.t i{background:var(--gold)}
+.note{font-size:13px;color:var(--mut);margin:auto 0 0}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:360px}aside{height:auto;min-height:0}}
+</style>
+</head>
+<body>
+<header><div><h1>Le tabernacle et le Temple en 3D</h1><p>Deux maquettes à l’échelle (1 coudée ≈ 45 cm) : la tente du désert (Exode 25–40) et la maison bâtie par Salomon sur le mont Morija (1 Rois 6–8).</p></div></header>
+<main>
+<div id="stage">
+<div class="tb">
+<div class="seg"><button id="bTab" aria-pressed="true">Tabernacle</button><button id="bTem" aria-pressed="false">Temple de Salomon</button></div>
+<button id="bCut" aria-pressed="false">Vue en coupe</button>
+<button id="bLab" aria-pressed="true">Étiquettes</button>
+<button id="bNight" aria-pressed="false">Nuit</button>
+<button id="bHome">Vue d’ensemble</button>
+</div>
+<div id="labels"></div>
+<div id="load">Chargement de la maquette 3D…</div>
+<div class="hint">Glisser pour tourner · molette ou pincer pour zoomer · clic droit ou deux doigts pour déplacer</div>
+</div>
+<aside>
+<h2>Visites guidées</h2>
+<div class="tours" id="tours"></div>
+<div class="ctrl"><button id="play">▶ Lecture</button><button id="prev" aria-label="Étape précédente">◀</button><button id="next" aria-label="Étape suivante">▶▶</button><span id="stepn"></span></div>
+<div class="step" id="step"></div>
+<h2>Les objets</h2>
+<div class="chips" id="chips"></div>
+<div class="card" id="card"></div>
+<h2>Tabernacle et Temple comparés</h2>
+<div class="cmp" id="cmp"></div>
+<p class="note">Maquettes de reconstitution : le texte biblique donne la plupart des dimensions, mais pas toutes (hauteur du chandelier, forme exacte des chérubins, épaisseur des murs). Ces détails suivent les reconstitutions courantes. Citations : Bible Louis Segond.</p>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=q=>document.getElementById(q);
+if(!window.THREE||!THREE.OrbitControls){$('load').textContent='La bibliothèque 3D n’a pas pu se charger. Vérifiez votre connexion puis rechargez la page.';throw new Error('three')}
+const T=THREE,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('stage');
+const R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+stage.insertBefore(R.domElement,stage.firstChild);
+const S=new T.Scene();const SKY=new T.Color(0xbcd6e8),NIGHT=new T.Color(0x0d1326);
+S.background=SKY.clone();S.fog=new T.Fog(SKY.clone(),260,820);
+const cam=new T.PerspectiveCamera(48,1,.2,3000);
+const ctr=new T.OrbitControls(cam,R.domElement);ctr.enableDamping=true;ctr.dampingFactor=.08;ctr.maxPolarAngle=Math.PI*.495;ctr.minDistance=1.5;ctr.maxDistance=700;
+const hemi=new T.HemisphereLight(0xfff8ec,0xb08f5c,.78);S.add(hemi);
+const sun=new T.DirectionalLight(0xfff0d0,.95);sun.position.set(90,150,70);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:10,far:450});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
+S.add(sun);S.add(sun.target);
+
+/* ---------- textures ---------- */
+function ctex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const noise=(g,w,h,base,n,cols)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=cols[i%cols.length];g.globalAlpha=rnd(.05,.25);g.fillRect(rnd(0,w),rnd(0,h),rnd(1,4),rnd(1,4))}g.globalAlpha=1};
+const tSand=ctex(256,256,(g,w,h)=>noise(g,w,h,'#e3cd9b',3000,['#c9ae76','#f4e4bf','#b8996a']),120,120);
+const tLinen=(rx,ry)=>ctex(128,128,(g,w,h)=>{g.fillStyle='#f8f4e8';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,130,90,.18)';for(let i=0;i<w;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}},rx,ry);
+const curtain=(cher,rx=1)=>ctex(512,512,(g,w,h)=>{g.fillStyle='#f6f1e4';g.fillRect(0,0,w,h);const c=['#1f3f99','#6c2a74','#b3152f'];for(let i=0;i<w;i+=32){g.fillStyle=c[(i/32)%3];g.fillRect(i+4,0,24,h)}
+ if(cher){g.fillStyle='#e0b23a';g.strokeStyle='#8a650c';g.lineWidth=3;for(let y=90;y<h;y+=170)for(let x=80;x<w;x+=170){g.beginPath();g.moveTo(x,y+30);g.quadraticCurveTo(x-60,y-40,x-80,y+5);g.quadraticCurveTo(x-40,y-5,x,y+40);g.quadraticCurveTo(x+40,y-5,x+80,y+5);g.quadraticCurveTo(x+60,y-40,x,y+30);g.fill();g.stroke();g.beginPath();g.arc(x,y+2,12,0,7);g.fill();g.stroke()}}},rx,1);
+const tBoard=len=>ctex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#b8860f');gr.addColorStop(.5,'#f0c94a');gr.addColorStop(1,'#c4920f');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#7a5a08';g.fillRect(w-2,0,2,h)},len/1.5,1);
+const tStone=(rx,ry)=>ctex(256,256,(g,w,h)=>{noise(g,w,h,'#dccfad',900,['#c4b48c','#efe5cb']);g.strokeStyle='rgba(110,90,55,.55)';g.lineWidth=2;for(let r=0;r<4;r++){const y=r*64;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(r%2)*64;x<w;x+=128){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+64);g.stroke()}}},rx,ry);
+const tCarve=(rx,ry)=>ctex(256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#c99417');gr.addColorStop(.5,'#f0c64a');gr.addColorStop(1,'#c18b12');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#7a5508';g.lineWidth=3;
+ // palmier
+ g.beginPath();g.moveTo(64,240);g.lineTo(64,120);g.stroke();for(let a=-2;a<=2;a++){g.beginPath();g.moveTo(64,120);g.quadraticCurveTo(64+a*22,80,64+a*30,110+Math.abs(a)*8);g.stroke()}
+ // chérubin
+ g.beginPath();g.arc(192,80,14,0,7);g.stroke();g.beginPath();g.moveTo(192,100);g.quadraticCurveTo(140,40,130,110);g.moveTo(192,100);g.quadraticCurveTo(244,40,254,110);g.moveTo(192,100);g.lineTo(192,160);g.stroke();
+ // fleurs
+ [[192,215],[64,30]].forEach(([x,y])=>{for(let i=0;i<6;i++){g.beginPath();g.ellipse(x+Math.cos(i)*12,y+Math.sin(i)*12,8,4,i,0,7);g.stroke()}});
+ g.strokeRect(2,2,w-4,h-4)},rx,ry);
+const tCedar=(rx,ry)=>ctex(256,256,(g,w,h)=>{g.fillStyle='#7a4526';g.fillRect(0,0,w,h);g.strokeStyle='rgba(40,18,6,.35)';for(let i=0;i<60;i++){g.beginPath();const y=rnd(0,h);g.moveTo(0,y);g.bezierCurveTo(w/3,y+rnd(-8,8),2*w/3,y+rnd(-8,8),w,y);g.stroke()}g.fillStyle='rgba(30,12,4,.5)';for(let y=0;y<h;y+=64)g.fillRect(0,y,w,2)},rx,ry);
+const tGrid=ctex(128,128,(g,w,h)=>{g.fillStyle='#a8632a';g.fillRect(0,0,w,h);g.strokeStyle='#5e3412';g.lineWidth=5;for(let i=0;i<w;i+=21){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}},2,1);
+const glowTex=ctex(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+
+/* ---------- matériaux ---------- */
+const std=(o)=>new T.MeshStandardMaterial(o);
+const M={
+ gold:std({color:0xe2b33c,metalness:.55,roughness:.3,emissive:0x3a2600}),
+ goldB:std({map:tBoard(30),metalness:.45,roughness:.35,emissive:0x2a1a00}),
+ bronze:std({color:0xa8632a,metalness:.5,roughness:.45}),
+ grid:std({map:tGrid,metalness:.4,roughness:.5}),
+ silver:std({color:0xd3d6dc,metalness:.6,roughness:.3}),
+ wood:std({color:0x9c6b3d,roughness:.8}),
+ water:std({color:0x6fb3d6,roughness:.1,metalness:.1,transparent:true,opacity:.9}),
+ bread:std({color:0xd9a35a,roughness:.9}),
+ skin:std({color:0xc99a72,roughness:.8}),
+ robe:std({color:0x1f3f99,roughness:.8}),
+ linenW:std({color:0xfbf8f0,roughness:.9}),
+ dark:std({color:0x3b3a40,roughness:.9}),
+ goat:std({color:0x5b4029,roughness:.9}),
+ tent:std({color:0xb48e5c,roughness:1,flatShading:true}),
+ fire:new T.MeshBasicMaterial({color:0xff8a1c,transparent:true,opacity:.92}),
+ fire2:new T.MeshBasicMaterial({color:0xffd75a,transparent:true,opacity:.95}),
+ cloud:new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.82,emissive:0x000000}),
+ blood:new T.MeshBasicMaterial({color:0xb3121f})
+};
+const shadow=m=>{m.castShadow=true;m.receiveShadow=true;return m};
+function mesh(p,geo,mat,x=0,y=0,z=0){const m=shadow(new T.Mesh(geo,mat));m.position.set(x,y,z);p.add(m);return m}
+const box=(p,w,h,d,mat,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),mat,x,y+h/2,z);
+const cyl=(p,r1,r2,h,mat,x,y,z,s=20)=>mesh(p,new T.CylinderGeometry(r1,r2,h,s),mat,x,y+h/2,z);
+const tag=(o,id)=>{o.traverse(m=>m.userData.o=id);return o};
+const grp=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+const FL=[];// flammes
+function flame(p,x,y,z,s=1){const g=grp(p,x,y,z);const a=new T.Mesh(new T.ConeGeometry(.12*s,.42*s,8),M.fire);a.position.y=.21*s;const b=new T.Mesh(new T.ConeGeometry(.06*s,.24*s,8),M.fire2);b.position.y=.13*s;g.add(a,b);FL.push(g);return g}
+function lampstand(p,x,z,s=1,rot=0){const g=grp(p,x,0,z);g.rotation.y=rot;g.scale.setScalar(s);
+ cyl(g,.45,.6,.18,M.gold,0,0,0);cyl(g,.07,.09,2.6,M.gold,0,.18,0,10);
+ [.4,.8,1.2].forEach(r=>{const t=mesh(g,new T.TorusGeometry(r,.055,8,24,Math.PI),M.gold,0,2.75,0);t.rotation.z=Math.PI});
+ [-1.2,-.8,-.4,0,.4,.8,1.2].forEach(dx=>{cyl(g,.1,.06,.14,M.gold,dx,2.72,0,10);flame(g,dx,2.86,0,1)});
+ [1.1,1.7,2.2].forEach(y=>mesh(g,new T.SphereGeometry(.12,10,8),M.gold,0,y,0));return g}
+function ark(p,x,z,s=1){const g=grp(p,x,0,z);g.scale.setScalar(s);
+ box(g,1.5,1.5,2.5,M.gold,0,0,0);box(g,1.62,.12,2.62,M.gold,0,1.5,0);
+ [-.95,.95].forEach(zz=>mesh(g,new T.CylinderGeometry(.06,.06,5.5,8),M.wood,1,.55,zz).rotation.z=Math.PI/2);
+ [-.85,.85].forEach((zz,i)=>{const c=grp(g,0,1.62,zz);c.rotation.y=i?Math.PI:0;cyl(c,.18,.3,.7,M.gold,0,0,0,10);mesh(c,new T.SphereGeometry(.17,12,10),M.gold,0,.85,.05);
+  [-1,1].forEach(sd=>{const wg=mesh(c,new T.BoxGeometry(.06,.5,1.1),M.gold,sd*.32,.85,.5);wg.rotation.x=-.75;wg.rotation.z=sd*.25})});
+ const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xfff1b0,transparent:true,opacity:.75,depthWrite:false}));gl.scale.set(3,3,3);gl.position.set(0,2.4,0);g.add(gl);return g}
+function altar(p,x,z,w,h,mat){const g=grp(p,x,0,z);box(g,w,h,w,mat,0,0,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const k=mesh(g,new T.ConeGeometry(w*.06,w*.12,4),mat,a*(w/2-w*.05),h+w*.05,b*(w/2-w*.05));});return g}
+function person(p,col){const g=grp(p);const robe=mesh(g,new T.ConeGeometry(.55,3.4,14),std({color:col,roughness:.8}),0,1.7,0);mesh(g,new T.SphereGeometry(.32,14,12),M.skin,0,3.7,0);g.userData.robe=robe;return g}
+const SMK=[];
+function smoke(p,x,y,z,n,spread,col=0xeeeae2,size=2,rise=2){const g=grp(p,x,y,z);for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:.0,depthWrite:false}));s.userData={t:Math.random(),sp:spread,sz:size,rise};g.add(s)}SMK.push(g);return g}
+
+/* ============ TABERNACLE ============ */
+const TAB=new T.Group();S.add(TAB);
+const tabCut=[],tabRoof=[];
+{
+ const gr=mesh(TAB,new T.PlaneGeometry(2400,2400),std({map:tSand,roughness:1}),0,0,0);gr.rotation.x=-Math.PI/2;gr.castShadow=false;
+ // camp (Nb 2)
+ const camps=[[100,0,22,70],[100,-60,22,40],[100,60,22,40],[0,80,80,22],[-60,80,40,22],[60,80,40,22],[-100,0,22,70],[-100,-60,22,40],[-100,60,22,40],[0,-80,80,22],[-60,-80,40,22],[60,-80,40,22],[62,0,8,24],[0,38,60,7],[0,-38,60,7],[-62,0,8,40]];
+ let tot=0;camps.forEach(c=>tot+=Math.round(c[2]*c[3]/30));
+ const im=new T.InstancedMesh(new T.ConeGeometry(1.4,2.4,4),M.tent,tot);im.castShadow=true;im.receiveShadow=true;
+ const d=new T.Object3D();let k=0;camps.forEach(c=>{const n=Math.round(c[2]*c[3]/30);for(let i=0;i<n;i++){d.position.set(c[0]+rnd(-c[2]/2,c[2]/2),1.2,c[1]+rnd(-c[3]/2,c[3]/2));d.rotation.y=rnd(0,3);d.updateMatrix();im.setMatrixAt(k++,d.matrix)}});
+ tag(im,'camp');TAB.add(im);
+ // parvis : tentures de lin 5 coudées
+ const lin=(len)=>std({map:tLinen(len/2,2),roughness:.95,side:T.DoubleSide});
+ const hang=(x,z,len,rot)=>{const m=box(TAB,len,5,.12,lin(len),x,0,z);m.rotation.y=rot;tag(m,'parvis');return m};
+ hang(0,-25,100,0);hang(0,25,100,0);hang(-50,0,50,Math.PI/2);hang(50,-17.5,15,Math.PI/2);hang(50,17.5,15,Math.PI/2);
+ const post=(x,z,cap=M.silver,base=M.bronze,col=M.wood,h=5)=>{cyl(TAB,.2,.2,h,col,x,0,z,10);cyl(TAB,.3,.3,.35,base,x,0,z,10);cyl(TAB,.26,.26,.25,cap,x,h-.25,z,10)};
+ for(let x=-50;x<=50;x+=5){post(x,-25);post(x,25)}for(let z=-20;z<25;z+=5){post(-50,z);if(Math.abs(z)>=10)post(50,z)}
+ // porte
+ const gate=box(TAB,20,5,.15,std({map:curtain(false,3),roughness:.9,side:T.DoubleSide}),50,0,0);gate.rotation.y=Math.PI/2;tag(gate,'porte');
+ [-10,-3.3,3.3,10].forEach(z=>post(50,z));
+ // autel d'airain 5x5x3
+ const al=tag(altar(TAB,25,0,5,3,M.grid),'autel');
+ [-1,1].forEach(s=>{const b=mesh(al,new T.CylinderGeometry(.1,.1,7,8),M.wood,0,1.4,s*2.8);b.rotation.x=0;b.rotation.z=Math.PI/2});
+ for(let i=0;i<6;i++)flame(al,rnd(-1.4,1.4),3,rnd(-1.4,1.4),4);
+ const fl=new T.PointLight(0xff8a2a,1.3,26);fl.position.set(25,5,0);TAB.add(fl);
+ smoke(TAB,25,4,0,10,1.2,0xcfc8bd,4,8);
+ // cuve
+ const cv=grp(TAB,12,0,0);tag(cv,'cuve');
+ cyl(cv,.5,.9,1.2,M.bronze,0,0,0);mesh(cv,new T.LatheGeometry([0,.3,.8,1.2,1.45,1.5].map((r,i)=>new T.Vector2(r,i*.14)),28),M.bronze,0,1.2,0);
+ const wt=mesh(cv,new T.CircleGeometry(1.4,28),M.water,0,1.88,0);wt.rotation.x=-Math.PI/2;
+ // tente : planches d'or 30x10x10
+ const wallN=box(TAB,30.5,10,.5,M.goldB,-15.25,0,-5.25);const wallS=box(TAB,30.5,10,.5,M.goldB,-15.25,0,5.25);const wallW=box(TAB,.5,10,11,std({map:tBoard(10),metalness:.45,roughness:.35,emissive:0x2a1a00}),-30.25,0,0);
+ [wallN,wallS,wallW].forEach(m=>tag(m,'tente'));tabCut.push(wallN);
+ [[-30.25,-5.25],[-30.25,5.25]].forEach(([x,z])=>{});
+ // couvertures
+ const roof=grp(TAB);tag(roof,'tente');tabRoof.push(roof);
+ const cov=[[0x4d5560,33,13.4,10.6],[0x9c2a2a,32.4,12.8,10.45],[0x4a3d33,31.8,12.2,10.3]];
+ cov.forEach(([c,l,w,y],i)=>{const m=box(roof,l,.15,w,std({color:c,roughness:1}),-15+ (i*.0),y,0);m.castShadow=i==0});
+ const dr=std({color:0x4d5560,roughness:1,side:T.DoubleSide});
+ box(roof,33,8.5,.12,dr,-15,2.2,-6.7);box(roof,33,8.5,.12,dr,-15,2.2,6.7);box(roof,.12,8.5,13.4,dr,-31.5,2.2,0);
+ const ceil=mesh(roof,new T.PlaneGeometry(30,10),std({map:curtain(true,3),roughness:.9}),-15,9.95,0);ceil.rotation.x=Math.PI/2;ceil.castShadow=false;
+ roof.traverse(m=>m.castShadow=false);tag(roof,'tente');
+ // entrée : rideau + 5 colonnes
+ const ent=box(TAB,.1,10,10,std({map:curtain(false,1),roughness:.9,side:T.DoubleSide,transparent:true,opacity:.97}),0,0,0);tag(ent,'entree');
+ [-5,-2.5,0,2.5,5].forEach(z=>{cyl(TAB,.22,.22,10,M.gold,.25,0,z,10);cyl(TAB,.32,.32,.35,M.bronze,.25,0,z,10)});
+ // voile en deux moitiés
+ const vMat=std({map:curtain(true,.5),roughness:.9,side:T.DoubleSide});
+ const vN=box(TAB,.1,10,5,vMat,-20,0,-2.5),vS=box(TAB,.1,10,5,vMat,-20,0,2.5);tag(vN,'voile');tag(vS,'voile');TAB.userData.veil=[vN,vS];
+ [-5,-1.7,1.7,5].forEach(z=>{cyl(TAB,.2,.2,10,M.gold,-20.3,0,z,10);cyl(TAB,.3,.3,.35,M.silver,-20.3,0,z,10)});
+ // saint des saints
+ tag(ark(TAB,-25,0,1),'arche');
+ // lieu saint
+ const ia=tag(altar(TAB,-18.5,0,1,2,M.gold),'parfums');smoke(TAB,-18.5,2.1,0,8,.25,0xf3eee4,1.1,2.4);
+ const tb=grp(TAB,-10,0,-3.2);tag(tb,'table');box(tb,2,.12,1,M.gold,0,1.38,0);[[-.9,-.4],[.9,-.4],[-.9,.4],[.9,.4]].forEach(([a,b])=>box(tb,.1,1.38,.1,M.gold,a,0,b));box(tb,2,.1,1,M.gold,0,.35,0).scale.set(.95,1,.9);
+ [-.5,.5].forEach(x=>{for(let i=0;i<6;i++)cyl(tb,.32,.34,.12,M.bread,x,1.5+i*.13,0,14)});
+ tag(lampstand(TAB,-10,3.2,1,0),'chandelier');
+ const ll=new T.PointLight(0xffc46b,1,18);ll.position.set(-10,4,2);TAB.add(ll);
+ // nuée / feu
+ const cl=grp(TAB,-25,0,0);tag(cl,'nuee');TAB.userData.cloud=cl;
+ [[0,22,0,6],[4,24,2,5],[-4,23,-2,5],[2,27,-1,4.5],[-3,26,3,4],[6,21,-3,4],[-6,21,2,4]].forEach(c=>{const s=mesh(cl,new T.SphereGeometry(c[3],18,14),M.cloud,c[0],c[1],c[2]);s.castShadow=false;s.userData.b=c.slice()});
+ const pf=mesh(cl,new T.CylinderGeometry(2.5,4,26,20,1,true),new T.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.45,side:T.DoubleSide,depthWrite:false}),0,11,0);pf.visible=false;pf.castShadow=false;TAB.userData.pillar=pf;
+ // effets visite
+ const g1=person(TAB,0x1f3f99);g1.visible=false;TAB.userData.walker=g1;
+ const goats=[0,1].map(i=>{const g=grp(TAB,4,0,i?2.2:-2.2);box(g,1.2,.6,.5,M.goat,0,.6,0);box(g,.4,.4,.35,M.goat,.7,1,0);[[-.4,-.18],[.4,-.18],[-.4,.18],[.4,.18]].forEach(([a,b])=>box(g,.1,.6,.1,M.goat,a,0,b));g.visible=false;return g});TAB.userData.goats=goats;
+ const inc=smoke(TAB,-25,1.6,0,14,1.4,0xf5f0e6,3.2,2.5);inc.visible=false;TAB.userData.incense=inc;
+ const bl=grp(TAB,-24.2,1.66,0);for(let i=0;i<7;i++)mesh(bl,new T.SphereGeometry(.05,8,6),M.blood,0,0,-.6+i*.2);bl.visible=false;TAB.userData.blood=bl;
+}
+
+/* ============ TEMPLE DE SALOMON ============ */
+const TEM=new T.Group();S.add(TEM);TEM.visible=false;
+const temCut=[],temRoof=[];
+{
+ const g0=mesh(TEM,new T.PlaneGeometry(2400,2400),std({map:tSand,roughness:1,color:0xc9b48a}),0,-14,0);g0.rotation.x=-Math.PI/2;
+ // mont Morija : plate-forme
+ const plat=box(TEM,260,14,170,std({map:tStone(26,2),roughness:.95}),20,-14,0);
+ const pav=mesh(TEM,new T.PlaneGeometry(258,168),std({map:tStone(40,26),roughness:.95,color:0xe9dfc5}),20,.02,0);pav.rotation.x=-Math.PI/2;pav.castShadow=false;
+ tag(plat,'moria');tag(pav,'moria');
+ // cour intérieure : 3 rangées de pierres + 1 de cèdre
+ const cw=(x,z,l,rot)=>{const g=grp(TEM,x,0,z);g.rotation.y=rot;box(g,l,3.4,1.6,std({map:tStone(l/6,1),roughness:.95}),0,0,0);box(g,l,.9,1.7,std({map:tCedar(l/6,1)}),0,3.4,0);tag(g,'parvisT')};
+ cw(20,-60,180,0);cw(20,60,180,0);cw(-70,0,120,Math.PI/2);cw(110,-34,52,Math.PI/2);cw(110,34,52,Math.PI/2);
+ // maison
+ const stone=(l,h)=>std({map:tStone(l/7,h/5),roughness:.92});
+ const carve=(l,h)=>std({map:tCarve(l/6,h/6),metalness:.45,roughness:.38,emissive:0x2a1a00});
+ const H=TEM;
+ const wN=box(H,73,33,3,stone(73,33),-6.5,0,-11.5),wS=box(H,73,33,3,stone(73,33),-6.5,0,11.5),wW=box(H,3,33,26,stone(26,33),-41.5,0,0);
+ [wN,wS,wW].forEach(m=>tag(m,'maison'));temCut.push(wN);
+ // revêtements intérieurs d'or sculpté
+ const lin=(w,h,x,y,z,ry)=>{const m=mesh(H,new T.PlaneGeometry(w,h),carve(w,h),x,y,z);m.rotation.y=ry;m.castShadow=false;return m};
+ const lN=lin(60,30,-10,15,-9.98,0),lS=lin(60,30,-10,15,9.98,Math.PI),lW=lin(20,30,-39.98,15,0,Math.PI/2);temCut.push(lN);
+ [lN,lS,lW].forEach(m=>tag(m,'hekal'));
+ const fl2=mesh(H,new T.PlaneGeometry(60,20),std({color:0xd9a92a,metalness:.5,roughness:.35}),-10,.05,0);fl2.rotation.x=-Math.PI/2;fl2.castShadow=false;
+ // cloison du Debir (x=-20) avec porte
+ const part=carve(20,20);
+ box(H,1,20,8,part,-20,0,-6);box(H,1,20,8,part,-20,0,6);box(H,1,12,4,part,-20,8,0);
+ box(H,20,10,20,std({map:tCedar(3,2)}),-30,20,0);// au-dessus du cube de 20
+ const dCeil=mesh(H,new T.PlaneGeometry(20,20),carve(20,20),-30,19.95,0);dCeil.rotation.x=Math.PI/2;
+ // portes d'olivier ouvertes + voile
+ [-1,1].forEach(s=>{const d=box(H,.2,8,2,carve(2,8),-19.4,0,s*2.9);d.rotation.y=s*.9});
+ const veil=box(H,.1,8,4,std({map:curtain(true,.4),roughness:.9,side:T.DoubleSide}),-20.6,0,0);tag(veil,'debir');TEM.userData.veil=veil;
+ // mur du portique (x=20) avec grande porte
+ box(H,1,30,5,stone(5,30),20,0,-7.5);box(H,1,30,5,stone(5,30),20,0,7.5);box(H,1,14,10,stone(10,14),20,16,0);
+ [-1,1].forEach(s=>{const d=box(H,.25,16,2.5,carve(2.5,16),20.8,0,s*3.8);d.rotation.y=-s*1.1});
+ // portique 20x10
+ const pN=box(H,10,33,3,stone(10,33),25,0,-11.5),pS=box(H,10,33,3,stone(10,33),25,0,11.5);tag(pN,'portique');tag(pS,'portique');temCut.push(pN);
+ // plafond de cèdre et toit
+ const roof=grp(H);temRoof.push(roof);
+ box(roof,76,3,29,stone(76,3),-5,30,0);const c2=mesh(roof,new T.PlaneGeometry(40,20),std({map:tCedar(4,2)}),0,29.95,0);c2.rotation.x=Math.PI/2;
+ box(roof,10,1,20,std({map:tCedar(2,2)}),25,29,0);
+ roof.traverse(m=>m.castShadow=false);tag(roof,'maison');
+ // chambres latérales sur trois étages (5, 6, 7 coudées)
+ const side=(z,s)=>{const g=grp(H,0,0,z);[[0,5,5],[5,5,6],[10,5,7]].forEach(([y,h,w],i)=>box(g,66,h,w,stone(66,h),-8,y,s*(w/2)));box(g,66,.6,8,std({map:tCedar(10,1)}),-8,15,s*4);
+  for(let x=-38;x<=22;x+=6)for(let y=1.5;y<15;y+=5)box(g,1.4,2,.3,M.dark,x,y,s*(y>10?7.05:y>5?6.05:5.05));tag(g,'maison');return g};
+ const sN=side(-13,-1),sS=side(13,1);temCut.push(sN);
+ const sW=grp(H,-43,0,0);[[0,5,5],[5,5,6],[10,5,7]].forEach(([y,h,w])=>box(sW,w,h,46,stone(w,h),-w/2,y,0));tag(sW,'maison');
+ // fenêtres hautes à jalousies
+ for(let x=-38;x<=16;x+=6){box(H,2,4,.4,M.dark,x,21,-13.1);box(H,2,4,.4,M.dark,x,21,13.1)}
+ // Jakin et Boaz
+ const col=(z,id)=>{const g=grp(H,33,0,z);cyl(g,1.91,1.91,18,M.bronze,0,0,0,32);cyl(g,2.3,2.3,.8,M.bronze,0,0,0,32);
+  mesh(g,new T.LatheGeometry([[1.9,0],[2.5,1],[2.6,2.5],[2.2,4],[1.6,5]].map(p=>new T.Vector2(p[0],p[1])),32),M.bronze,0,18,0);
+  const pm=new T.InstancedMesh(new T.SphereGeometry(.22,8,6),M.bronze,100);const o=new T.Object3D();for(let i=0;i<100;i++){const a=i/50*Math.PI*2,y=i<50?19:20.2;o.position.set(Math.cos(a)*2.55,y,Math.sin(a)*2.55);o.updateMatrix();pm.setMatrixAt(i,o.matrix)}g.add(pm);
+  mesh(g,new T.SphereGeometry(1.5,16,10,0,Math.PI*2,0,Math.PI/2),M.bronze,0,23,0);tag(g,'colonnes');return g};
+ TEM.userData.cols=[col(7,'jakin'),col(-7,'boaz')];
+ // autel d'airain 20x20x10 et rampe
+ const al=tag(altar(H,62,0,20,10,M.grid),'autelT');const rp=box(H,8,1,16,M.bronze,0,0,0);rp.position.set(80,5,0);rp.rotation.z=.6;tag(rp,'autelT');
+ for(let i=0;i<10;i++)flame(al,rnd(-6,6),10,rnd(-6,6),12);
+ const af=new T.PointLight(0xff8a2a,1.2,60);af.position.set(62,16,0);H.add(af);TEM.userData.altarFire=af;
+ smoke(H,62,12,0,14,4,0xcfc8bd,10,22);
+ // mer d'airain sur 12 bœufs
+ const sea=grp(H,38,0,34);tag(sea,'mer');
+ mesh(sea,new T.LatheGeometry([[1.5,0],[3.2,1.2],[4.4,2.8],[5,4.6],[5.3,5]].map(p=>new T.Vector2(p[0],p[1])),40),std({color:0xa8632a,metalness:.5,roughness:.45,side:T.DoubleSide}),0,3.6,0);
+ const sw=mesh(sea,new T.CircleGeometry(4.9,36),M.water,0,8.2,0);sw.rotation.x=-Math.PI/2;
+ for(let d=0;d<4;d++)for(let j=-1;j<=1;j++){const a=d*Math.PI/2+j*.38;const ox=grp(sea,Math.cos(a)*3.4,0,Math.sin(a)*3.4);ox.rotation.y=-a;box(ox,2.8,1.6,1.3,M.bronze,0,1.6,0);box(ox,.9,.9,.9,M.bronze,1.7,2.5,0);[[-1,-.45],[1,-.45],[-1,.45],[1,.45]].forEach(([p,q])=>box(ox,.3,1.6,.3,M.bronze,p,0,q))}
+ // dix bassins sur roues
+ [-1,1].forEach(s=>{for(let i=0;i<5;i++){const g=grp(H,50+i*8,0,s*30);tag(g,'bassins');box(g,4,3,4,M.bronze,0,1.1,0);[[-1.5,-2],[1.5,-2],[-1.5,2],[1.5,2]].forEach(([a,b])=>{const w=mesh(g,new T.CylinderGeometry(.75,.75,.2,16),M.bronze,a,.75,b);w.rotation.x=Math.PI/2});mesh(g,new T.LatheGeometry([[.5,0],[1.4,.6],[2,1.4]].map(p=>new T.Vector2(p[0],p[1])),24),std({color:0xa8632a,metalness:.5,roughness:.45,side:T.DoubleSide}),0,4.1,0)}});
+ // lieu saint : 10 chandeliers, 10 tables, autel d'or
+ [-1,1].forEach(s=>{for(let i=0;i<5;i++){tag(lampstand(H,-16+i*4,s*8.3,1.15),'chandeliers');const t=grp(H,-14+i*4,0,s*4.8);tag(t,'tables');box(t,2,.12,1,M.gold,0,1.38,0);[[-.9,-.4],[.9,-.4],[-.9,.4],[.9,.4]].forEach(([a,b])=>box(t,.1,1.38,.1,M.gold,a,0,b));for(let k=0;k<6;k++){cyl(t,.3,.32,.12,M.bread,-.5,1.5+k*.13,0,12);cyl(t,.3,.32,.12,M.bread,.5,1.5+k*.13,0,12)}}});
+ tag(altar(H,-17.5,0,1.2,2.2,M.gold),'autelOr');smoke(H,-17.5,2.3,0,8,.25,0xf3eee4,1.1,2.4);
+ const hl=new T.PointLight(0xffc46b,1.1,50);hl.position.set(-6,12,0);H.add(hl);
+ // Debir : deux chérubins de 10 coudées et l'arche
+ [-1,1].forEach(s=>{const g=grp(H,-30,0,s*5);tag(g,'cherubins');cyl(g,.9,1.6,7,M.gold,0,0,0,16);mesh(g,new T.SphereGeometry(1,16,12),M.gold,.2,8,0);
+  const w1=box(g,1.6,.25,5,M.gold,0,8.4,-s*.0);w1.position.z=s*2.5;w1.rotation.x=s*.12;const w2=box(g,1.6,.25,5,M.gold,0,8.4,0);w2.position.z=-s*2.5;w2.rotation.x=-s*.12});
+ tag(ark(H,-30,0,1),'archeT');
+ const dl=new T.PointLight(0xffe7a0,.8,24);dl.position.set(-30,10,0);H.add(dl);
+ // effets
+ const glory=grp(H);[[-30,10,0],[-10,14,0],[5,16,4],[-20,8,-4],[10,10,-3],[-35,15,3]].forEach(p=>{const c=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:.85,depthWrite:false}));c.scale.set(30,22,1);c.position.set(...p);glory.add(c)});glory.visible=false;TEM.userData.glory=glory;
+ const ruin=grp(H);const rf=new T.PointLight(0xff5a1a,0,90);rf.position.set(-5,25,0);ruin.add(rf);for(let i=0;i<14;i++)flame(ruin,rnd(-40,25),rnd(10,33),rnd(-14,14),rnd(14,26));smoke(ruin,-8,34,0,22,22,0x403a36,28,40);ruin.visible=false;TEM.userData.ruin=ruin;TEM.userData.ruinLight=rf;
+}
+
+/* ---------- objets : fiches ---------- */
+const O={
+camp:{s:'tab',n:'Le camp d’Israël',p:[170,120,170],t:[0,0,0],dim:'12 tribus, 603 550 hommes de vingt ans et plus',role:'Chaque tribu campe près de sa bannière, autour de la tente : Juda à l’est, Ruben au sud, Éphraïm à l’ouest, Dan au nord. Les Lévites forment un cercle intérieur ; Moïse, Aaron et ses fils gardent l’entrée.',nt:'« Voici le tabernacle de Dieu avec les hommes ! » (Ap 21:3).',ref:'Nb 2 ; 3:21-38',a:[100,5,-40]},
+parvis:{s:'tab',n:'Le parvis',p:[70,38,-62],t:[0,0,0],dim:'100 × 50 coudées (45 × 22,5 m) ; tentures de 5 coudées (2,25 m)',mat:'Tentures de fin lin retors ; 60 colonnes sur bases d’airain ; crochets et tringles d’argent',role:'La cour sacrée autour de la tente. La clôture blanche sépare le camp de la sainteté de Dieu.',nt:'« Vous qui étiez jadis éloignés, vous avez été rapprochés par le sang de Christ » (Ep 2:13).',ref:'Ex 27:9-19',a:[-45,6.5,-25]},
+porte:{s:'tab',n:'La porte',p:[72,7,18],t:[50,3,0],dim:'20 coudées de large (9 m), 5 de haut ; seule entrée, à l’est',mat:'Rideau de bleu, pourpre, cramoisi et fin lin brodé ; 4 colonnes',role:'Une seule porte, ouverte à tout Israélite venant offrir un sacrifice.',nt:'« Je suis la porte. Si quelqu’un entre par moi, il sera sauvé » (Jn 10:9).',ref:'Ex 27:16',a:[50,6.5,0]},
+autel:{s:'tab',n:'L’autel d’airain',p:[37,9,14],t:[25,2,0],dim:'5 × 5 coudées, 3 de haut (2,25 × 2,25 × 1,35 m)',mat:'Acacia couvert d’airain ; quatre cornes, une grille, des barres',role:'On y offrait les holocaustes et les sacrifices pour le péché. Le feu ne devait jamais s’éteindre (Lv 6:13).',nt:'« Voici l’Agneau de Dieu, qui ôte le péché du monde » (Jn 1:29) ; « offert une fois pour toutes » (Hé 10:10).',ref:'Ex 27:1-8 ; Lv 1–7',a:[25,5,0]},
+cuve:{s:'tab',n:'La cuve d’airain',p:[19,6,9],t:[12,1.5,0],dim:'Dimensions non précisées',mat:'Airain fait avec les miroirs des femmes qui servaient à l’entrée de la tente',role:'Les prêtres s’y lavaient les mains et les pieds avant d’entrer dans la tente ou de s’approcher de l’autel.',nt:'« Le baptême de la régénération » (Tt 3:5) ; Jésus lave les pieds des disciples (Jn 13:10).',ref:'Ex 30:17-21 ; 38:8',a:[12,3,0]},
+tente:{s:'tab',n:'La tente et ses couvertures',p:[22,22,32],t:[-15,4,0],dim:'30 × 10 coudées, 10 de haut (13,5 × 4,5 × 4,5 m)',mat:'48 planches d’acacia couvertes d’or sur bases d’argent ; 4 couvertures : lin brodé de chérubins (le plafond, visible de l’intérieur), poils de chèvre, peaux de béliers teintes en rouge, peaux de dauphins',role:'La demeure de Dieu au milieu de son peuple, démontable pour le voyage. « Vue en coupe » retire le toit et le mur nord.',nt:'« La Parole a été faite chair, et elle a habité parmi nous » — littéralement « a dressé sa tente » (Jn 1:14).',ref:'Ex 25:8-9 ; 26',a:[-10,11.5,0]},
+entree:{s:'tab',n:'L’entrée du lieu saint',p:[9,6,7],t:[0,5,0],dim:'10 coudées de large',mat:'Rideau de bleu, pourpre, cramoisi et fin lin ; 5 colonnes d’acacia couvertes d’or',role:'Seuls les prêtres franchissaient ce rideau pour le service quotidien.',nt:'« Vous êtes un sacerdoce royal » (1 P 2:9).',ref:'Ex 26:36-37',a:[0,10.6,4]},
+chandelier:{s:'tab',in:1,n:'Le chandelier d’or',p:[-4,4.2,-1.2],t:[-10,2.4,3.2],dim:'Un talent d’or pur (≈ 34 kg) ; hauteur non précisée',mat:'Or pur battu d’une seule pièce ; 7 branches ornées de fleurs d’amandier',role:'Seule lumière du lieu saint, côté sud ; huile d’olive pure, du soir au matin.',nt:'« Je suis la lumière du monde » (Jn 8:12).',ref:'Ex 25:31-40 ; Lv 24:1-4',a:[-10,3.6,3.2]},
+table:{s:'tab',in:1,n:'La table des pains',p:[-4,4.2,1.2],t:[-10,1.6,-3.2],dim:'2 × 1 coudées, 1,5 de haut',mat:'Acacia couvert d’or pur, bordure et couronne d’or',role:'Côté nord : douze pains, un par tribu, en deux piles de six, renouvelés chaque sabbat.',nt:'« Je suis le pain de vie » (Jn 6:35).',ref:'Ex 25:23-30 ; Lv 24:5-9',a:[-10,2.6,-3.2]},
+parfums:{s:'tab',in:1,n:'L’autel des parfums',p:[-13,4,2.6],t:[-18.5,1.5,0],dim:'1 × 1 coudée, 2 de haut',mat:'Acacia couvert d’or pur ; quatre cornes',role:'Devant le voile, le parfum sacré brûlait matin et soir.',nt:'« Que ma prière soit devant ta face comme l’encens » (Ps 141:2) ; Christ « toujours vivant pour intercéder » (Hé 7:25).',ref:'Ex 30:1-10',a:[-18.5,2.6,0]},
+voile:{s:'tab',in:1,n:'Le voile',p:[-12,4.6,0],t:[-20,4.6,0],dim:'10 × 10 coudées',mat:'Bleu, pourpre, cramoisi et fin lin, brodé de chérubins ; 4 colonnes d’or sur bases d’argent',role:'Il sépare le lieu saint du saint des saints ; seul le grand-prêtre le franchit, une fois par an.',nt:'« Le voile du temple se déchira en deux, depuis le haut jusqu’en bas » (Mt 27:51) ; « une route nouvelle et vivante au travers du voile » (Hé 10:20).',ref:'Ex 26:31-33',a:[-20,8,0]},
+arche:{s:'tab',in:1,n:'L’arche de l’alliance',p:[-21.2,4.4,3.4],t:[-25,1.5,0],dim:'2,5 × 1,5 × 1,5 coudées (1,13 × 0,68 × 0,68 m)',mat:'Acacia couvert d’or ; propitiatoire d’or pur et deux chérubins',role:'Seul objet du saint des saints, cube de 10 coudées. Elle contenait les tables de la Loi, un vase de manne et la verge d’Aaron (Hé 9:4). « C’est là que je me rencontrerai avec toi » (Ex 25:22).',nt:'Christ, « victime propitiatoire » : le même mot que « propitiatoire » (Rm 3:25).',ref:'Ex 25:10-22',a:[-25,3.2,0]},
+nuee:{s:'tab',n:'La nuée et le feu',p:[30,30,60],t:[-20,15,0],dim:'Au-dessus du saint des saints',role:'Nuée le jour, feu la nuit (bouton « Nuit ») : quand elle s’élevait, le camp partait ; quand elle s’arrêtait, il s’arrêtait.',nt:'« Nous avons contemplé sa gloire » (Jn 1:14).',ref:'Ex 40:34-38 ; Nb 9:15-23',a:[-25,31,0]},
+moria:{s:'tem',n:'Le mont Morija',p:[190,110,-150],t:[15,0,0],dim:'Esplanade de Jérusalem, au nord de la cité de David',role:'Salomon bâtit « sur la montagne de Morija », là où l’Éternel était apparu à David (2 Ch 3:1) — le même nom que le lieu où Abraham offrit Isaac (Gn 22:2).',nt:'Abraham : « Dieu se pourvoira lui-même de l’agneau » (Gn 22:8).',ref:'2 Ch 3:1 ; Gn 22',a:[-40,2,55]},
+parvisT:{s:'tem',n:'Le parvis des prêtres',p:[120,45,95],t:[30,0,0],dim:'Cour intérieure',mat:'« Trois rangées de pierres de taille et une rangée de poutres de cèdre » (1 R 6:36)',role:'Cour où se trouvent l’autel, la mer et les bassins. Un grand parvis l’entoure (1 R 7:12).',nt:'« Le zèle de ta maison me dévore » (Jn 2:17).',ref:'1 R 6:36 ; 7:12',a:[100,6,-60]},
+autelT:{s:'tem',n:'L’autel d’airain',p:[100,22,34],t:[62,7,0],dim:'20 × 20 coudées, 10 de haut (9 × 9 × 4,5 m)',mat:'Airain',role:'Quatre fois la taille de celui du tabernacle. À la dédicace, « le feu descendit du ciel et consuma l’holocauste » (2 Ch 7:1).',nt:'« Il a été offert une seule fois pour ôter les péchés de plusieurs » (Hé 9:28).',ref:'2 Ch 4:1 ; 7:1-3',a:[62,12,0]},
+mer:{s:'tem',n:'La mer d’airain',p:[58,12,56],t:[38,4,34],dim:'10 coudées de diamètre, 5 de haut, 30 de tour ; 2 000 baths (≈ 44 000 litres)',mat:'Airain fondu, bord en fleur de lis, posée sur 12 bœufs tournés vers les quatre points cardinaux',role:'Elle servait aux ablutions des prêtres (2 Ch 4:6). Elle remplace la petite cuve du tabernacle.',nt:'« Lavés de toute souillure… par la parole » (Ep 5:26).',ref:'1 R 7:23-26 ; 2 Ch 4:2-6',a:[38,10,34]},
+bassins:{s:'tem',n:'Les dix bassins sur roues',p:[70,10,-50],t:[66,2,-30],dim:'Bases de 4 × 4 × 3 coudées sur 4 roues ; bassins de 4 coudées, 40 baths chacun',mat:'Airain orné de lions, de bœufs, de chérubins et de palmes',role:'Cinq au nord, cinq au sud : on y lavait les pièces des holocaustes (2 Ch 4:6).',nt:'',ref:'1 R 7:27-39',a:[66,6.5,-30]},
+jakin:{s:'tem',n:'Jakin et Boaz',p:[60,14,22],t:[33,13,0],dim:'18 coudées de haut (8 m), 12 de tour ; chapiteaux de 5 coudées',mat:'Airain fondu ; chapiteaux en lis entourés de 200 grenades sur deux rangs',role:'Deux colonnes devant le portique. Jakin, au sud, signifie « il établira » ; Boaz, au nord, « en lui la force ».',nt:'« Celui qui vaincra, je ferai de lui une colonne dans le temple de mon Dieu » (Ap 3:12).',ref:'1 R 7:15-22',a:[33,25,7]},
+portique:{s:'tem',n:'Le portique',p:[52,16,-18],t:[24,12,0],dim:'20 coudées de large, 10 de profondeur ; 2 Ch 3:4 donne 120 coudées de haut (chiffre discuté, ici à hauteur de la maison)',mat:'Pierre de taille ; portes de cyprès à deux battants couvertes d’or',role:'Vestibule de la maison, devant le lieu saint.',nt:'',ref:'1 R 6:3 ; 6:33-35',a:[26,34,0]},
+maison:{s:'tem',n:'La maison de l’Éternel',p:[85,55,-75],t:[-5,12,0],dim:'60 × 20 coudées, 30 de haut (27 × 9 × 13,5 m) : le double du tabernacle',mat:'Pierres taillées à la carrière, « on n’entendit ni marteau, ni hache » (1 R 6:7) ; cèdre du Liban fourni par Hiram de Tyr ; trois étages de chambres (5, 6 et 7 coudées)',role:'Commencée la 4e année de Salomon, 480 ans après la sortie d’Égypte, achevée en 7 ans.',nt:'« Détruisez ce temple, et en trois jours je le relèverai… Il parlait du temple de son corps » (Jn 2:19-21) ; « Vous êtes le temple de Dieu » (1 Co 3:16).',ref:'1 R 5–6 ; 6:1, 38',a:[-10,35,-14]},
+hekal:{s:'tem',in:1,n:'Le lieu saint',p:[16,9,4],t:[-20,7,0],dim:'40 × 20 coudées, 30 de haut',mat:'Murs de cèdre sculptés de chérubins, de palmes et de fleurs, entièrement couverts d’or ; plancher de cyprès couvert d’or',role:'« On ne voyait pas la pierre » (1 R 6:18) : tout est bois et or.',nt:'',ref:'1 R 6:15-18, 29-30',a:[5,20,0]},
+chandeliers:{s:'tem',in:1,n:'Les dix chandeliers',p:[2,5,2],t:[-12,3,-8],dim:'5 à droite et 5 à gauche, devant le saint des saints',mat:'Or pur',role:'Le chandelier unique du tabernacle devient dix.',nt:'« Vous êtes la lumière du monde » (Mt 5:14).',ref:'1 R 7:49',a:[-8,4,-8.3]},
+tables:{s:'tem',in:1,n:'Les dix tables',p:[2,5,-2],t:[-10,1.6,5],dim:'5 à droite et 5 à gauche',mat:'Or',role:'Tables des pains de proposition. 1 Rois 7:48 parle d’une table ; 2 Chroniques 4:8, de dix.',nt:'« Je suis le pain de vie » (Jn 6:35).',ref:'2 Ch 4:8, 19',a:[-6,2.8,4.8]},
+autelOr:{s:'tem',in:1,n:'L’autel d’or',p:[-9,5,3],t:[-18,2,0],dim:'—',mat:'Cèdre couvert d’or',role:'Autel des parfums, devant l’entrée du saint des saints.',nt:'C’est à l’autel des parfums du Temple que l’ange annonce à Zacharie la naissance de Jean-Baptiste (Lc 1:9-11).',ref:'1 R 6:20-22 ; 7:48',a:[-17.5,3.4,0]},
+debir:{s:'tem',in:1,n:'Le saint des saints',p:[-22,9,6],t:[-32,6,0],dim:'Un cube de 20 coudées (9 m)',mat:'Couvert d’or pur, 600 talents (2 Ch 3:8) ; portes d’olivier sculptées et voile de bleu, pourpre et cramoisi',role:'La pièce la plus sacrée, où repose l’arche, dans l’obscurité : « L’Éternel veut habiter dans l’obscurité » (1 R 8:12).',nt:'La Jérusalem nouvelle a la forme d’un cube : « la longueur, la largeur et la hauteur en sont égales » (Ap 21:16).',ref:'1 R 6:16-20 ; 2 Ch 3:8-14',a:[-30,21,9]},
+cherubins:{s:'tem',in:1,n:'Les deux chérubins',p:[-21,11,-8.5],t:[-32,7,1],dim:'10 coudées de haut ; ailes de 5 coudées, 20 d’un mur à l’autre',mat:'Bois d’olivier couvert d’or',role:'Leurs ailes intérieures se touchent au-dessus de l’arche, les ailes extérieures touchent les murs ; ils regardent vers l’entrée.',nt:'',ref:'1 R 6:23-28 ; 2 Ch 3:10-13',a:[-30,10.6,-7]},
+archeT:{s:'tem',in:1,n:'L’arche dans le Temple',p:[-22.5,4.5,3.6],t:[-30,1.5,0],dim:'L’arche du tabernacle',mat:'Elle ne contenait plus que les deux tables de pierre (1 R 8:9)',role:'Apportée par les prêtres sous les ailes des chérubins ; ses barres longues se voyaient depuis le lieu saint. Alors « la nuée remplit la maison de l’Éternel » (1 R 8:10).',nt:'« Le temple de Dieu dans le ciel fut ouvert, et l’arche de son alliance apparut » (Ap 11:19).',ref:'1 R 8:1-11',a:[-30,3.2,0]}
+};
+
+/* ---------- visites ---------- */
+const TOURS={tab:[
+{n:'Le chemin vers la présence de Dieu',hp:0,s:[
+['Au milieu du camp','camp',[150,95,150],[0,0,0],[[95,0]],'','Le tabernacle se dresse au centre des douze tribus. Un Israélite part du camp de Juda, à l’est, avec son offrande.','Nb 2:2-3'],
+['Une seule porte','porte',[72,7,18],[50,3,0],[[56,0]],'','Une seule entrée, tournée vers le soleil levant. Bleu, pourpre, cramoisi et blanc : les mêmes couleurs se retrouveront sur l’entrée de la tente et sur le voile.','Ex 27:16 ; Jn 10:9'],
+['L’autel d’airain','autel',[37,9,14],[25,2,0],[[31,0]],'','Premier arrêt : le sacrifice. L’adorateur pose la main sur la tête de l’animal, « et il sera agréé de l’Éternel, pour lui servir d’expiation ».','Lv 1:3-9'],
+['La cuve','cuve',[19,6,9],[12,1.5,0],[[31,4],[19,4],[14,1.8]],'','Désormais seul un prêtre peut avancer. Il se lave les mains et les pieds avant d’entrer.','Ex 30:17-21'],
+['Le seuil du lieu saint','entree',[9,6,7],[0,5,0],[[2,0]],'','Le prêtre franchit le rideau. À l’intérieur, plus de lumière du jour : tout est d’or, éclairé par le chandelier.','Ex 26:36-37 ; Hé 9:6'],
+['Le chandelier','chandelier',[-4,4.2,-1.2],[-10,2.4,3.2],[[-6,1.4]],'','Matin et soir, le prêtre entretient les sept lampes d’huile pure, « une lumière qui brûle continuellement ».','Lv 24:1-4 ; Jn 8:12'],
+['La table des pains','table',[-4,4.2,1.2],[-10,1.6,-3.2],[[-7,-1.4]],'','Douze pains, un par tribu, présentés devant Dieu et renouvelés chaque sabbat.','Lv 24:5-9 ; Jn 6:35'],
+['L’autel des parfums','parfums',[-13,4,2.6],[-18.5,1.5,0],[[-16.6,.9]],'','Tout contre le voile, le parfum monte matin et soir comme une prière.','Ex 30:7-8 ; Ap 8:3-4'],
+['Le voile','voile',[-12,4.6,0],[-20,4.6,0],[[-18.6,0]],'','Le chemin s’arrête : derrière le voile brodé de chérubins, la présence de Dieu. Seul le grand-prêtre y entre, une fois par an, avec du sang.','Ex 26:33 ; Hé 9:7-8'],
+['L’arche de l’alliance','arche',[-21.2,4.4,3.4],[-25,1.5,0],[],'','Au cœur du saint des saints, l’arche et son propitiatoire, entre les chérubins : « C’est là que je me rencontrerai avec toi ».','Ex 25:22'],
+['Le voile déchiré','voile',[-6,5.5,1],[-25,2,0],[[-23,0]],'torn','À la mort de Jésus, le voile se déchire « depuis le haut jusqu’en bas ». L’accès est ouvert : « nous avons, au moyen du sang de Jésus, une libre entrée dans le sanctuaire ».','Mt 27:51 ; Hé 10:19-22']]},
+{n:'Le Jour des Expiations',hp:1,s:[
+['Une fois par an','parvis',[75,26,-42],[20,2,0],[[47,0]],'','Le dixième jour du septième mois, Aaron entre pour l’expiation de tout le peuple : le seul jour où l’on franchit le voile.','Lv 16:29-34'],
+['Le bain et le lin blanc','cuve',[19,6,9],[12,1.5,0],[[31,4],[16,3]],'','Il se lave et revêt de simples vêtements de lin, sans or ni pierres précieuses.','Lv 16:4'],
+['Le taureau pour lui-même','autel',[31,7,-13],[25,2,0],[[25,-3.6]],'','Il offre d’abord un taureau pour son propre péché et celui de sa maison.','Lv 16:6, 11'],
+['Les deux boucs','entree',[10,5,8],[3,1,0],[[6,0]],'goats','Deux boucs sont présentés à l’entrée de la tente. On tire au sort : l’un pour l’Éternel, l’autre pour Azazel.','Lv 16:7-10'],
+['Le nuage d’encens','arche',[-21.2,4.4,3.4],[-25,1.5,0],[[0,0],[-19,0],[-22,.6]],'goats incense','Avec des charbons de l’autel et deux poignées de parfum, il passe le voile. La nuée d’encens couvre le propitiatoire « afin qu’il ne meure point ».','Lv 16:12-13'],
+['Le sang sur le propitiatoire','arche',[-22.6,2.9,1.8],[-24.6,1.6,0],[],'goats incense blood','Il fait l’aspersion du sang avec son doigt sur le propitiatoire, sept fois, puis de même avec le sang du bouc offert pour le peuple.','Lv 16:14-15'],
+['Le bouc émissaire','parvis',[85,40,70],[50,0,0],[[-10,0],[4,0]],'scape','Il pose les deux mains sur le bouc vivant, confesse sur lui les fautes d’Israël, et un homme l’emmène dans le désert.','Lv 16:20-22'],
+['Une fois pour toutes','voile',[-6,5.5,1],[-25,2,0],[[2,0]],'torn','« Christ est entré une fois pour toutes dans le lieu très saint, non avec le sang des boucs et des veaux, mais avec son propre sang. »','Hé 9:11-12, 24-26']]}],
+tem:[
+{n:'La visite du Temple',s:[
+['Sur le mont Morija','moria',[190,110,-150],[15,0,0],[],'','Vers 966 av. J.-C., Salomon bâtit la maison de l’Éternel sur le Morija, là où Abraham avait offert Isaac. La tente du désert devient une maison de pierre.','2 Ch 3:1 ; 1 R 6:1'],
+['L’autel d’airain','autelT',[100,22,34],[62,7,0],[],'','20 coudées de côté, quatre fois celui du tabernacle. Le jour de la dédicace, le feu descend du ciel sur l’holocauste.','2 Ch 4:1 ; 7:1'],
+['La mer d’airain','mer',[58,12,56],[38,4,34],[],'','Un immense bassin de 10 coudées sur douze bœufs, trois vers chaque point cardinal, pour les ablutions des prêtres.','1 R 7:23-26'],
+['Les dix bassins','bassins',[70,10,-50],[66,2,-30],[],'','Cinq au nord, cinq au sud, montés sur des roues, pour laver les pièces des sacrifices.','1 R 7:27-39'],
+['Jakin et Boaz','jakin',[60,14,22],[33,13,0],[],'','Deux colonnes de bronze de 8 mètres encadrent l’entrée : « il établira » et « en lui la force ».','1 R 7:15-22'],
+['Le portique','portique',[46,9,0],[20,9,0],[],'','Les grandes portes de cyprès couvertes d’or s’ouvrent sur le lieu saint.','1 R 6:33-35'],
+['Le lieu saint','hekal',[16,9,4],[-20,7,0],[],'','40 coudées de long, 30 de haut : murs de cèdre sculptés de chérubins, de palmes et de fleurs, tout couvert d’or. « On ne voyait pas la pierre. »','1 R 6:15-22'],
+['Dix chandeliers, dix tables','chandeliers',[2,5,2],[-12,3,-8],[],'','La lumière et le pain du tabernacle sont multipliés par dix.','1 R 7:48-49 ; 2 Ch 4:7-8'],
+['L’autel d’or et le voile','autelOr',[-9,5,3],[-19,3,0],[],'','Devant le saint des saints : l’autel des parfums, les portes d’olivier et le voile.','1 R 6:31-32 ; 2 Ch 3:14'],
+['Le saint des saints','cherubins',[-21,11,-8.5],[-32,7,1],[],'','Un cube parfait de 20 coudées. Deux chérubins d’or de 10 coudées étendent leurs ailes d’un mur à l’autre au-dessus de l’arche.','1 R 6:19-28'],
+['La nuée remplit la maison','maison',[85,55,-75],[-5,12,0],[],'cut glory','Quand les prêtres sortent, la nuée remplit la maison : « la gloire de l’Éternel remplissait la maison de l’Éternel ».','1 R 8:10-11'],
+['Plus grand que le temple','maison',[150,70,-110],[-5,10,0],[],'','Jésus dira : « Il y a ici plus grand que le temple » et, montrant son corps : « Détruisez ce temple, et en trois jours je le relèverai. »','Mt 12:6 ; Jn 2:19-21']]},
+{n:'De la dédicace à la ruine',s:[
+['La prière de Salomon','autelT',[110,30,50],[40,8,0],[],'fire','Debout devant l’autel, les mains tendues vers le ciel : « Les cieux des cieux ne peuvent te contenir ; combien moins cette maison que je t’ai bâtie ! »','1 R 8:22-30'],
+['Le feu du ciel','autelT',[92,20,30],[62,8,0],[],'fire glory','« Le feu descendit du ciel et consuma l’holocauste… et la gloire de l’Éternel remplit la maison. » Tout le peuple se prosterne.','2 Ch 7:1-3'],
+['Le cœur de la nation','moria',[190,110,-150],[15,0,0],[],'','Trois fois par an, Israël monte au Temple pour les fêtes de la Pâque, des Semaines et des Tabernacles.','Dt 16:16 ; Ps 122'],
+['587 av. J.-C. : la destruction','maison',[110,60,95],[-5,10,0],[],'ruin','Nebuzaradan, chef des gardes de Babylone, brûle la maison de l’Éternel. Les colonnes, les bases et la mer d’airain sont brisées et emportées.','2 R 25:8-17'],
+['Après la ruine','maison',[150,70,-110],[-5,10,0],[],'','Zorobabel rebâtit un temple plus modeste (Esd 3:12) ; Hérode l’agrandira. C’est dans ce temple que Jésus enseignera, avant d’annoncer qu’il n’en resterait « pas pierre sur pierre » (détruit en 70).','Esd 3 ; Mt 24:2']]}]};
+
+/* ---------- état ---------- */
+let cur='tab',tour=0,st=0,timer=null,cut=false,night=false,labelsOn=true,sel=null;
+const G=()=>cur=='tab'?TAB:TEM;
+function setScene(s,keep){cur=s;TAB.visible=s=='tab';TEM.visible=s=='tem';$('bTab').setAttribute('aria-pressed',s=='tab');$('bTem').setAttribute('aria-pressed',s=='tem');
+ sun.target.position.set(s=='tab'?0:15,0,0);
+ try{history.replaceState(null,'',s=='tab'?'#tabernacle':'#temple')}catch(e){}
+ tour=0;st=0;stopTour();buildUI();applyCut();buildLabels();if(!keep){const o=s=='tab'?O.parvis:O.moria;fly(o.p,o.t,1600)}applyFx('');showObj(s=='tab'?'tente':'maison')}
+function applyCut(){[...tabCut,...temCut].forEach(m=>m.visible=!cut);[...tabRoof,...temRoof].forEach(m=>m.visible=!cut);$('bCut').setAttribute('aria-pressed',cut)}
+$('bTab').onclick=()=>setScene('tab');$('bTem').onclick=()=>setScene('tem');
+$('bCut').onclick=()=>{cut=!cut;applyCut();if(cut){stopTour();cur=='tab'?fly([-2,26,-30],[-15,2,0]):fly([12,55,-72],[-8,5,0])}};
+$('bLab').onclick=()=>{labelsOn=!labelsOn;$('bLab').setAttribute('aria-pressed',labelsOn)};
+$('bNight').onclick=()=>{night=!night;$('bNight').setAttribute('aria-pressed',night);
+ S.background.copy(night?NIGHT:SKY);S.fog.color.copy(night?NIGHT:SKY);hemi.intensity=night?.22:.78;sun.intensity=night?.12:.95;sun.color.set(night?0x8fa6ff:0xfff0d0);
+ TAB.userData.pillar.visible=night;M.cloud.opacity=night?.25:.82;stage.style.background=night?'#0d1326':'#bcd6e8'};
+$('bHome').onclick=()=>{stopTour();const o=cur=='tab'?O.parvis:O.moria;fly(o.p,o.t)};
+
+/* ---------- caméra ---------- */
+let tw=null;
+function fly(p,t,d=2200){const a=cam.position.clone(),b=ctr.target.clone();if(RM)d=1;tw={a,b,p:new T.Vector3(...p),t:new T.Vector3(...t),t0:performance.now(),d}}
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+R.domElement.addEventListener('pointerdown',()=>{tw=null});
+
+/* ---------- marcheur ---------- */
+let wk=null;
+function walk(pts){const w=TAB.userData.walker;if(!pts.length)return;const seq=[[w.position.x,w.position.z],...pts];wk={seq,i:0,t0:performance.now()}}
+
+/* ---------- effets ---------- */
+let veilT=0,veilGoal=0,scape=null,ruinT=0,ruinGoal=0;
+function applyFx(fx){const f=new Set(fx.split(' ').filter(Boolean));const u=TAB.userData;
+ u.goats.forEach(g=>g.visible=f.has('goats')||f.has('scape'));if(!f.has('scape')){u.goats[1].position.set(4,0,2.2)}
+ u.incense.visible=f.has('incense');u.blood.visible=f.has('blood');veilGoal=f.has('torn')?1:0;
+ if(f.has('scape'))scape={t0:performance.now()};else scape=null;
+ TEM.userData.glory.visible=f.has('glory');ruinGoal=f.has('ruin')?1:0;TEM.userData.ruin.visible=f.has('ruin');
+ TEM.userData.altarFire.intensity=f.has('fire')?3:1.2;
+ if(f.has('cut')&&!cut){cut=true;applyCut()}}
+
+/* ---------- interface ---------- */
+function buildUI(){
+ $('tours').innerHTML=TOURS[cur].map((t,i)=>`<button data-t="${i}" aria-pressed="false">${t.n}</button>`).join('');
+ const ks=Object.keys(O).filter(k=>O[k].s==cur);
+ $('chips').innerHTML=ks.map(k=>`<button data-k="${k}">${O[k].n.replace(/^(Le |La |Les |L’)/,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('');
+ $('step').innerHTML=`<h3>${cur=='tab'?'Le tabernacle':'Le Temple de Salomon'}</h3><p>Choisissez une visite guidée, ou cliquez sur un objet dans la maquette.</p>`;$('stepn').textContent='';
+}
+$('tours').onclick=e=>{const b=e.target.closest('button');if(!b)return;tour=+b.dataset.t;st=0;resetActors();go(0);startTour()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){stopTour();pick(b.dataset.k)}};
+function showObj(k){const o=O[k];sel=k;[...$('chips').children].forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+ $('card').innerHTML=`<h3>${o.n}</h3><dl>${o.dim?`<dt>Dimensions</dt><dd>${o.dim}</dd>`:''}${o.mat?`<dt>Matériaux</dt><dd>${o.mat}</dd>`:''}<dt>Rôle</dt><dd>${o.role}</dd>${o.nt?`<dt>Dans le Nouveau Testament</dt><dd class="nt">${o.nt}</dd>`:''}</dl><p class="ref">${o.ref}</p>`}
+function pick(k){const o=O[k];if(o.s!=cur){setScene(o.s,true)}showObj(k);if(o.in&&!cut){}fly(o.p,o.t)}
+function resetActors(){const w=TAB.userData.walker;w.position.set(95,0,0);w.visible=cur=='tab';w.userData.robe.material.color.set(TOURS[cur][tour].hp?0xfbf8f0:0x1f3f99);veilT=0;wk=null}
+function go(i){const L=TOURS[cur][tour].s;st=Math.max(0,Math.min(L.length-1,i));const s=L[st];
+ [...$('tours').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==tour));
+ $('stepn').textContent=`Étape ${st+1} sur ${L.length}`;
+ $('step').innerHTML=`<h3>${s[0]}</h3><p>${s[6]}</p><p class="ref">${s[7]}</p>`;
+ showObj(s[1]);fly(s[2],s[3]);applyFx(s[5]);if(cur=='tab'){TAB.userData.walker.visible=true;walk(s[4])}}
+const play=$('play');
+function startTour(){play.textContent='❚❚ Pause';clearTimeout(timer);timer=setTimeout(tick,9500)}
+function tick(){const L=TOURS[cur][tour].s;if(st>=L.length-1){stopTour();return}go(st+1);timer=setTimeout(tick,9500)}
+function stopTour(){clearTimeout(timer);timer=null;play.textContent='▶ Lecture'}
+play.onclick=()=>{if(timer)stopTour();else{if(!$('stepn').textContent||st>=TOURS[cur][tour].s.length-1){st=0;resetActors();go(0)}startTour()}};
+$('prev').onclick=()=>{stopTour();go(st-1)};$('next').onclick=()=>{stopTour();go(st+1)};
+
+// comparaison
+const CMP=[['Longueur de la maison',30,60,'coudées'],['Largeur',10,20,'coudées'],['Hauteur',10,30,'coudées'],['Saint des saints',10,20,'coudées de côté'],['Autel d’airain',5,20,'coudées de côté'],['Chandeliers',1,10,''],['Tables des pains',1,10,'']];
+$('cmp').innerHTML=CMP.map(c=>{const m=Math.max(c[1],c[2]);return `<div><b>${c[0]}</b><div class="r"><span>Tabernacle</span><i style="width:${c[1]/m*100}%"></i><span>${c[1]} ${c[3]}</span></div><div class="r t"><span>Temple</span><i style="width:${c[2]/m*100}%"></i><span>${c[2]} ${c[3]}</span></div></div>`}).join('');
+
+/* ---------- étiquettes ---------- */
+let LB=[];
+function buildLabels(){const box=$('labels');box.innerHTML='';LB=Object.keys(O).filter(k=>O[k].s==cur).map(k=>{const b=document.createElement('button');b.textContent=O[k].n.replace(/^(Le |La |Les |L’)/,'').replace(/^./,c=>c.toUpperCase());b.onclick=()=>{stopTour();pick(k)};box.appendChild(b);return{k,b,v:new T.Vector3(...O[k].a)}})}
+const tmp=new T.Vector3();
+function inside(){const p=cam.position;return cur=='tab'?(p.x>-30&&p.x<0&&Math.abs(p.z)<5&&p.y<10):(p.x>-40&&p.x<30&&Math.abs(p.z)<10&&p.y<30)}
+function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,ins=inside();
+ LB.forEach(l=>{const o=O[l.k];let show=labelsOn&&(!o.in||cut||ins)&&!(ins&&!o.in);tmp.copy(l.v).project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.05||Math.abs(tmp.y)>1.05)show=false;
+  const d=cam.position.distanceTo(l.v);if(d>(cur=='tab'?260:380)||(o.in&&!ins&&d>(cur=='tab'?55:90)))show=false;
+  l.b.style.display=show?'':'none';if(show){l.b.style.transform=`translate(${(tmp.x+1)/2*w}px,${(1-tmp.y)/2*h}px) translate(-50%,-100%)`;l.b.classList.toggle('on',l.k==sel)}})}
+
+/* ---------- clic dans la scène ---------- */
+const ray=new T.Raycaster(),mv=new T.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];stopTour()});
+R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const hits=ray.intersectObjects(G().children,true).filter(h=>h.object.visible&&h.object.userData.o&&isVis(h.object));if(hits.length){const k=hits[0].object.userData.o;const id=k=='boaz'?'jakin':k;if(O[id])pick(id)}});
+const isVis=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+
+/* ---------- boucle ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(tw){const p=Math.min(1,(now-tw.t0)/tw.d),q=ease(p);cam.position.lerpVectors(tw.a,tw.p,q);ctr.target.lerpVectors(tw.b,tw.t,q);if(p>=1)tw=null}
+ if(wk){const w=TAB.userData.walker,a=wk.seq[wk.i],b=wk.seq[wk.i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),dur=Math.max(.3,d/(d>40?28:6))*1000,p=Math.min(1,(now-wk.t0)/dur);w.position.set(a[0]+(b[0]-a[0])*p,0,a[1]+(b[1]-a[1])*p);if(d>.01)w.rotation.y=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);if(p>=1){wk.i++;wk.t0=now;if(wk.i>=wk.seq.length-1)wk=null}}
+ if(!RM){const t=now/1000;FL.forEach((f,i)=>{const s=1+Math.sin(t*9+i*1.7)*.12;f.scale.set(1/s,s,1/s)});
+  TAB.userData.cloud.children.forEach((c,i)=>{if(c.userData.b){c.position.x=c.userData.b[0]+Math.sin(t*.3+i)*1.2;c.position.y=c.userData.b[1]+Math.sin(t*.2+i*2)*.6}});
+  SMK.forEach(g=>{if(!g.visible||!isVis(g))return;g.children.forEach(s=>{const u=s.userData;u.t+=dt/ (u.rise>10?6:4);if(u.t>1){u.t=0;u.x=rnd(-u.sp,u.sp);u.z=rnd(-u.sp,u.sp)}s.position.set((u.x||0)+Math.sin(u.t*5)*.3,u.t*u.rise,(u.z||0));const k=u.sz*(.5+u.t);s.scale.set(k,k,k);s.material.opacity=Math.sin(u.t*Math.PI)*.55})})}
+ veilT+=(veilGoal-veilT)*Math.min(1,dt*1.2);const [vN,vS]=TAB.userData.veil;vN.position.z=-2.5-veilT*2.3;vS.position.z=2.5+veilT*2.3;vN.rotation.y=veilT*.5;vS.rotation.y=-veilT*.5;
+ if(scape){const g=TAB.userData.goats[1],p=Math.min(1,(now-scape.t0-1200)/9000);if(p>0){const pts=[[4,2.2],[10,8],[40,8],[50,4],[200,30]];const seg=p*(pts.length-1),i=Math.min(pts.length-2,Math.floor(seg)),f=seg-i;g.position.set(pts[i][0]+(pts[i+1][0]-pts[i][0])*f,0,pts[i][1]+(pts[i+1][1]-pts[i][1])*f);g.rotation.y=-Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])}}
+ ruinT+=(ruinGoal-ruinT)*Math.min(1,dt*.8);TEM.userData.cols.forEach((c,i)=>{c.rotation.z=ruinT*(i?1.2:1.35);c.rotation.x=ruinT*(i?.3:-.25)});TEM.userData.ruinLight.intensity=ruinT*3;temRoof.forEach(r=>r.visible=!cut&&ruinT<.5);
+ ctr.update();R.render(S,cam);updLabels();requestAnimationFrame(loop)}
+cam.position.set(...O.camp.p);ctr.target.set(0,0,0);
+buildUI();buildLabels();applyCut();showObj('tente');
+$('load').remove();
+requestAnimationFrame(loop);
+if(location.hash=='#temple')setScene('tem');
+else{fly(O.parvis.p,O.parvis.t,3200);if(!RM)setTimeout(()=>{if(!timer&&!tw&&cur=='tab'){}},0)}
+}
+</script>
+</body>
+</html>

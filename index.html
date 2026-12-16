@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Généalogie de Jésus depuis Adam</title>
+<meta name="claude:search" content="Animation interactive de la généalogie de Jésus, d'Adam à Bethléem, d'après Genèse, Ruth, Chroniques, Matthieu 1 et Luc 3. Un arbre généalogique se dessine génération par génération : le tronc rouge suit la lignée, les branches montrent Caïn, Abel, les fils de Noé, Lot, Ismaël, Ésaü, les douze tribus, Moïse, Aaron, Saül et les fils de David. On lance, met en pause, avance pas à pas et clique sur chaque personnage pour lire sa fiche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131117);--band:light-dark(#f4f2ee,#1b1820);
+--ink:light-dark(#1c1a22,#eeeaf2);--mut:light-dark(#625d6b,#a9a2b3);
+--red:light-dark(#9e1430,#e5506b);--redbg:light-dark(#7d0f24,#4a0a17);
+--teal:light-dark(#1d6c78,#5bbcc8);--gold:light-dark(#9a6b00,#e6b84d);
+--line:light-dark(#d9d5ce,#332e3a);--card:light-dark(#ffffff,#1a171f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--redbg);color:#fff;padding:18px 20px 16px}
+header div{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+h1{font:700 clamp(24px,3.6vw,40px)/1.05 Cinzel,Georgia,serif;margin:0}
+header p{margin:0;opacity:.88;font-size:15px;max-width:62ch}
+main{max-width:1400px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
+#stage{height:calc(100vh - 96px);min-height:480px;overflow:auto;border-right:1px solid var(--line);scroll-behavior:auto;outline:none}
+#stage svg{display:block}
+aside{padding:18px 20px 24px;display:flex;flex-direction:column;gap:14px;height:calc(100vh - 96px);min-height:480px;overflow:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,#stage:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#play{background:var(--red);border-color:var(--red);color:#fff;min-width:118px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.card{border-top:4px solid var(--red);background:var(--band);border-radius:4px 4px 12px 12px;padding:16px 18px}
+.card.br{border-top-color:var(--teal)}
+.era{font-size:14px;color:var(--mut);margin:0}
+.card h2{font:700 30px/1.1 Cinzel,Georgia,serif;margin:4px 0 2px}
+.sp{color:var(--gold);font-weight:700;margin:0}
+.ref{font-size:14px;color:var(--teal);font-weight:600;margin:4px 0 8px}
+.card p.t{margin:0}
+.life{margin-top:12px;font-size:14px;color:var(--mut)}
+.bar{height:10px;border-radius:5px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.grp{font-size:14px;border-left:3px solid var(--gold);padding:2px 0 2px 10px;color:var(--mut);margin:0}
+.key{font-size:14px;color:var(--mut);margin:0}
+.key b{color:var(--red)}.key em{color:var(--teal);font-style:normal;font-weight:700}.key u{color:var(--gold);text-decoration:none;font-weight:700}
+.src{font-size:13px;color:var(--mut);margin:auto 0 0}
+/* svg */
+.band{fill:var(--band)}.eral{font:700 15px Cinzel,Georgia,serif;fill:var(--mut)}
+.trunk{stroke:var(--red);stroke-width:5;stroke-linecap:round}
+.bl{stroke:var(--teal);stroke-width:2;fill:none}
+.gl{stroke:var(--teal);stroke-width:2;stroke-dasharray:4 5;fill:none}
+.pill rect{fill:var(--bg);stroke:var(--red);stroke-width:2.5}
+.pill .nm{font:700 15px Cinzel,Georgia,serif;fill:var(--ink)}
+.pill .ws{font:600 12px "Source Sans 3",sans-serif;fill:var(--gold)}
+.pill.ghost rect{stroke-dasharray:5 4}
+.pill.cur rect{fill:var(--red)}.pill.cur .nm{fill:#fff}.pill.cur .ws{fill:#ffd98a}
+.nd circle{fill:var(--bg);stroke:var(--teal);stroke-width:2.5}
+.nd text{font:600 13px "Source Sans 3",sans-serif;fill:var(--ink)}
+.nd.tip text{font-weight:400;fill:var(--mut)}
+.nd.tip circle{fill:var(--teal)}
+.jn{font:italic 13px "Source Sans 3",sans-serif;fill:var(--mut)}
+.nd,.pill{cursor:pointer}
+.sel circle{fill:var(--gold);stroke:var(--gold)}.pill.sel rect{stroke:var(--gold);stroke-width:4}
+.r{opacity:0;transition:opacity .6s}.r.on{opacity:1}
+.ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s,opacity .2s}.ln.on{stroke-dashoffset:0}
+.rb.on{transition-delay:.35s}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:360px;border-right:0;border-bottom:1px solid var(--line)}aside{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){.r,.ln,.bar i{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>La généalogie de Jésus, d’Adam à Bethléem</h1><p>61 générations, de la Genèse à Matthieu 1 et Luc 3, avec les grandes branches de l’Ancien Testament.</p></div></header>
+<main>
+<div id="stage" tabindex="0" aria-label="Arbre généalogique animé"></div>
+<aside>
+<div class="ctrl">
+<button id="play">▶ Lecture</button>
+<button id="prev" aria-label="Génération précédente">◀</button>
+<button id="next" aria-label="Génération suivante">▶▶</button>
+<select id="speed" aria-label="Vitesse"><option value="2400">Lent</option><option value="1400" selected>Normal</option><option value="700">Rapide</option></select>
+<button id="restart">Recommencer</button>
+<button id="all">Tout afficher</button>
+</div>
+<div><input type="range" id="rng" min="0" value="0" aria-label="Génération"><div class="prog"><span id="gen"></span><span id="era"></span></div></div>
+<div class="card" id="card"></div>
+<p class="grp" id="grp"></p>
+<p class="key">Le tronc <b>rouge</b> suit la lignée jusqu’à Jésus ; les branches <em>bleues</em> montrent frères, cousins et peuples issus de chaque ancêtre ; les noms en <u>or</u> sont les femmes de la lignée. Cliquez sur un nom pour sa fiche. Clavier : espace, flèches.</p>
+<p class="src">Sources : Genèse 4–11 et 25–50, Exode 6, Ruth 4, 1 Chroniques 1–3, Matthieu 1:1-17, Luc 3:23-38. Noms selon la Bible Louis Segond. Les âges sont ceux du texte hébreu ; les dates sont approximatives.</p>
+</aside>
+</main>
+<script>
+{
+const M=[
+['Adam','Gn 2–5 ; Lc 3:38','Formé de la poussière du sol ; Luc l’appelle « fils de Dieu ». Avec Ève, il désobéit en Éden (Gn 3) et reçoit la première promesse d’un descendant victorieux (Gn 3:15).',930,'Ève'],
+['Seth','Gn 4:25 ; 5:3-8','Donné « à la place d’Abel ». C’est par lui que passe la lignée.',912],
+['Énosch','Gn 4:26 ; 5:6-11','« C’est alors que l’on commença à invoquer le nom de l’Éternel. »',905],
+['Kénan','Gn 5:9-14','Quatrième génération depuis Adam.',910],
+['Mahalaleel','Gn 5:12-17','Son nom signifie « louange de Dieu ».',895],
+['Jéred','Gn 5:15-20','Père d’Hénoc.',962],
+['Hénoc','Gn 5:21-24 ; Hé 11:5','« Il marcha avec Dieu, puis il ne fut plus, parce que Dieu le prit. » Il ne connut pas la mort.',365],
+['Metuschélah','Gn 5:21-27','Le plus long âge de la Bible : 969 ans. D’après les chiffres du texte hébreu, il meurt l’année du Déluge.',969],
+['Lémec','Gn 5:25-31','Père de Noé ; à ne pas confondre avec Lémec, descendant de Caïn.',777],
+['Noé','Gn 6–9','Juste au milieu d’une génération corrompue, il bâtit l’arche. Après le Déluge, Dieu fait alliance avec lui (l’arc-en-ciel, Gn 9).',950],
+['Sem','Gn 10:21-31 ; 11:10-11','Ancêtre des peuples dits « sémites ». Béni par Noé (Gn 9:26).',600],
+['Arpacschad','Gn 11:10-13','Né deux ans après le Déluge.',438],
+['Kaïnan','Lc 3:36','Nommé seulement par Luc, qui suit la Bible grecque (Septante) ; absent de Genèse 11 dans le texte hébreu.',0,'',1],
+['Schélach','Gn 11:12-15','Père d’Héber.',433],
+['Héber','Gn 10:21-25 ; 11:14-17','Son nom est souvent rapproché du mot « Hébreu ».',464],
+['Péleg','Gn 10:25','« De son temps la terre fut partagée » — peu après la tour de Babel.',239],
+['Rehu','Gn 11:18-21','',239],
+['Serug','Gn 11:20-23','',230],
+['Nachor','Gn 11:22-25','Grand-père d’Abraham (à distinguer de Nachor, frère d’Abraham).',148],
+['Térach','Gn 11:24-32 ; Jos 24:2','Quitte Ur des Chaldéens avec sa famille et meurt à Charan.',205],
+['Abraham','Gn 12–25','Appelé à quitter son pays, il reçoit la promesse : « Toutes les familles de la terre seront bénies en toi » (Gn 12:3). Vers 2000–1800 av. J.-C. Matthieu commence ici.',175,'Sara'],
+['Isaac','Gn 21–35','Fils de la promesse, né quand Sara avait 90 ans. Lié sur le mont Morija (Gn 22).',180,'Rébecca'],
+['Jacob','Gn 25–50','Renommé Israël (Gn 32:28). Ses douze fils donnent les douze tribus. Juda est le 4e fils de Léa.',147,'Léa'],
+['Juda','Gn 38 ; 49:8-12','« Le sceptre ne s’éloignera point de Juda » (Gn 49:10). Tamar, sa belle-fille, est la 1re femme citée par Matthieu.',0,'Tamar'],
+['Pérets','Gn 38:29 ; Rt 4:18','Jumeau de Zérach ; son nom veut dire « brèche ».'],
+['Hetsron','Gn 46:12 ; 1 Ch 2:5','Descend en Égypte avec Jacob.'],
+['Ram','Rt 4:19 ; 1 Ch 2:9','Génération du séjour en Égypte.'],
+['Amminadab','Ex 6:23 ; Rt 4:19','Sa fille Élischéba épouse Aaron : la lignée royale s’unit ici à la lignée des prêtres.'],
+['Nachschon','Nb 1:7 ; 7:12','Chef de la tribu de Juda pendant l’Exode ; il présente la première offrande au tabernacle.'],
+['Salmon','Rt 4:20 ; Mt 1:5','Époux de Rahab, la Cananéenne de Jéricho qui cacha les espions (Jos 2) : 2e femme citée par Matthieu.',0,'Rahab'],
+['Boaz','Rt 2–4','Le « rédempteur » qui épouse Ruth la Moabite, 3e femme citée par Matthieu.',0,'Ruth'],
+['Obed','Rt 4:17','« Un fils est né à Naomi ! » Grand-père de David.'],
+['Isaï','1 S 16 ; És 11:1','« Un rameau sortira du tronc d’Isaï » (És 11:1).'],
+['David','1 S 16 – 1 R 2 ; 2 S 7','Roi vers 1000 av. J.-C. Dieu lui promet un trône établi pour toujours (2 S 7:16). Bath-Schéba, « femme d’Urie », est la 4e femme citée par Matthieu.',70,'Bath-Schéba'],
+['Salomon','1 R 1–11','Bâtit le premier Temple de Jérusalem.'],
+['Roboam','1 R 12–14','Sous lui, le royaume se divise : Juda au sud, Israël au nord.'],
+['Abija','1 R 15:1-8','Aussi appelé Abijam.'],
+['Asa','1 R 15:9-24','Roi réformateur, règne 41 ans.'],
+['Josaphat','1 R 22 ; 2 Ch 17–20','Fidèle à l’Éternel, il organise la justice en Juda.'],
+['Joram','2 R 8:16-24','Matthieu passe directement de Joram à Ozias : trois rois sont omis (voir la branche en pointillés).'],
+['Ozias','2 Ch 26 ; És 6:1','Aussi appelé Azaria. « L’année de la mort du roi Ozias », Ésaïe voit le Seigneur.'],
+['Jotham','2 R 15:32-38',''],
+['Achaz','2 R 16 ; És 7','C’est à lui qu’Ésaïe annonce : « La jeune fille deviendra enceinte… Emmanuel » (És 7:14).'],
+['Ézéchias','2 R 18–20','Réforme religieuse ; Jérusalem est délivrée de l’Assyrie (701 av. J.-C.).'],
+['Manassé','2 R 21 ; 2 Ch 33','Le plus long règne (55 ans) ; idolâtre, puis repentant selon les Chroniques.'],
+['Amon','2 R 21:19-26','Assassiné après deux ans de règne.'],
+['Josias','2 R 22–23','Retrouve le livre de la Loi dans le Temple et réforme le culte.'],
+['Jéchonias','2 R 24 ; Mt 1:11-12','Aussi nommé Jojakin. Petit-fils de Josias (Matthieu omet son père Jojakim). Déporté à Babylone en 597 av. J.-C.'],
+['Salathiel','1 Ch 3:17 ; Mt 1:12','Né pendant l’exil à Babylone. Matthieu et Luc le nomment tous deux.'],
+['Zorobabel','Esd 3 ; Ag 2:23','Mène le retour d’exil (538 av. J.-C.) et rebâtit le Temple. Dernier ancêtre de Matthieu connu par l’Ancien Testament.'],
+['Abiud','Mt 1:13','À partir d’ici, les noms ne sont connus que par Matthieu.'],
+['Éliakim','Mt 1:13',''],['Azor','Mt 1:13-14',''],['Sadok','Mt 1:14',''],['Achim','Mt 1:14',''],['Éliud','Mt 1:14-15',''],['Éléazar','Mt 1:15',''],['Matthan','Mt 1:15',''],
+['Jacob','Mt 1:15-16','Père de Joseph selon Matthieu. Luc 3:23 nomme Héli : deux généalogies, l’une royale (par Salomon), l’autre par Nathan.'],
+['Joseph','Mt 1–2 ; Lc 3:23','« Joseph, l’époux de Marie, de laquelle est né Jésus, qui est appelé Christ » (Mt 1:16). Charpentier de Nazareth, de la maison de David.',0,'Marie'],
+['Jésus','Mt 1:1 ; Lc 3:23','« Généalogie de Jésus-Christ, fils de David, fils d’Abraham. » Né à Bethléem, la ville de David, vers 6–4 av. J.-C. Marie est la 5e femme citée par Matthieu.']
+].map((a,i)=>({n:a[0],r:a[1],t:a[2],a:a[3]||0,w:a[4]||'',g:a[5]||0,i}));
+
+const B=[
+[0,-1,[['Caïn','Fils aîné d’Adam ; tue son frère Abel (Gn 4:8) et bâtit une ville.'],['Hénoc','Fils de Caïn ; la ville porte son nom (Gn 4:17).'],['Lémec','Descendant de Caïn à la 5e génération (Irad, Mehujaël et Metuschaël sont entre eux) ; premier bigame (Gn 4:19).',0,1]],[['Jabal','Père des éleveurs nomades (Gn 4:20).'],['Jubal','Père des musiciens (Gn 4:21).'],['Tubal-Caïn','Forgeron du bronze et du fer (Gn 4:22).']]],
+[0,1,[['Abel','Berger dont l’offrande est agréée. Tué par Caïn (Gn 4:2-8 ; Hé 11:4).']]],
+[9,-1,[['Cham','Fils de Noé, père de peuples d’Afrique et de Canaan (Gn 10:6-20).']],[['Cusch','L’Éthiopie ; père de Nimrod, « vaillant chasseur » (Gn 10:8).'],['Mitsraïm','Nom hébreu de l’Égypte.'],['Puth','Peuple d’Afrique du Nord.'],['Canaan','Ancêtre des peuples du pays de Canaan.']]],
+[9,1,[['Japhet','Fils de Noé ; père des peuples des « îles des nations » (Gn 10:2-5).']],[['Gomer'],['Magog'],['Madaï','Les Mèdes.'],['Javan','Les Grecs (Ioniens).'],['Tubal'],['Méschec'],['Tiras']]],
+[14,1,[['Jokthan','Frère de Péleg ; ses 13 fils peuplent l’Arabie du Sud (Gn 10:26-30).']]],
+[19,-1,[['Haran','Frère d’Abraham, mort à Ur (Gn 11:28).'],['Lot','Neveu d’Abraham ; échappe à la destruction de Sodome (Gn 19).']],[['Moab','Ancêtre des Moabites — le peuple de Ruth (Gn 19:37).'],['Ben-Ammi','Ancêtre des Ammonites (Gn 19:38).']]],
+[19,1,[['Nachor','Frère d’Abraham, établi à Charan (Gn 22:20-23).'],['Bethuel','Fils de Nachor et de Milca.']],[['Rébecca','Épouse d’Isaac (Gn 24).'],['Laban','Père de Léa et de Rachel, épouses de Jacob (Gn 29).']]],
+[20,-1,[['Ismaël','Fils d’Abraham et d’Agar l’Égyptienne. Père de douze princes (Gn 25:12-18). Vécut 137 ans.',137]],[['Nebajoth','Premier-né d’Ismaël.'],['Kédar','Tribu arabe.']]],
+[20,1,[['Madian','Fils d’Abraham et de Ketura (Gn 25:2). Jéthro, beau-père de Moïse, est Madianite.']]],
+[21,1,[['Ésaü','Jumeau aîné de Jacob ; vend son droit d’aînesse (Gn 25:29-34). Appelé Édom.'],['Éliphaz','Fils aîné d’Ésaü (Gn 36:10).'],['Amalek','Ancêtre des Amalécites (Gn 36:12).']]],
+[22,-1,[['Lévi','3e fils de Jacob et Léa ; tribu des prêtres et des lévites.',137],['Kehath','Fils de Lévi (Ex 6:16-18).',133],['Amram','Père de Moïse, d’Aaron et de Myriam (Ex 6:20).',137]],[['Aaron','Premier grand-prêtre ; époux d’Élischéba, fille d’Amminadab. Élisabeth, mère de Jean-Baptiste, est « des filles d’Aaron » (Lc 1:5).',123],['Moïse','Libérateur d’Égypte, médiateur de la Loi au Sinaï (Ex–Dt).',120],['Myriam','Prophétesse ; chante après la traversée de la mer (Ex 15:20).']]],
+[22,-1,[['Joseph','Fils de Rachel ; vendu par ses frères, il devient gouverneur d’Égypte (Gn 37–50).',110]],[['Manassé','Fils de Joseph ; demi-tribu (Gn 48).'],['Éphraïm','Fils de Joseph ; béni avant son aîné (Gn 48:19).']]],
+[22,-1,[['Benjamin','Dernier fils de Rachel (Gn 35:18).'],['Kis','Benjaminite (1 S 9:1). Plusieurs générations le séparent de Benjamin.',0,1],['Saül','Premier roi d’Israël (1 S 10).']],[['Jonathan','Ami fidèle de David (1 S 18:1).']]],
+[22,1,[],[['Ruben','Aîné de Jacob et Léa.'],['Siméon','Fils de Léa.'],['Issacar','Fils de Léa.'],['Zabulon','Fils de Léa.'],['Dan','Fils de Bilha ; tribu de Samson (Jg 13:2).'],['Nephthali','Fils de Bilha.'],['Gad','Fils de Zilpa.'],['Aser','Fils de Zilpa.']],'huit autres fils'],
+[23,-1,[['Schéla','Fils de Juda et de la Cananéenne Schua (Gn 38:5).']]],
+[23,1,[['Zérach','Jumeau de Pérets, fils de Tamar (Gn 38:30).']]],
+[32,1,[],[['Éliab','Fils aîné d’Isaï (1 S 16:6).'],['Abinadab','1 S 16:8.'],['Schamma','1 S 16:9.']],'frères aînés'],
+[33,-1,[['Nathan','Fils de David et de Bath-Schéba (1 Ch 3:5). Luc fait passer la lignée de Jésus par lui.'],['Héli','Luc 3:23 : « Joseph, fils d’Héli ». Entre Nathan et Héli, Luc compte une quarantaine de noms. Beaucoup y voient la lignée de Marie.',0,1]]],
+[33,1,[],[['Amnon','Fils aîné de David (2 S 13).'],['Absalom','Se révolte contre son père (2 S 15–18).'],['Adonija','Tente de prendre le trône (1 R 1).']],'autres fils'],
+[39,1,[],[['Achazia','Roi de Juda (2 R 8:25), omis par Matthieu.'],['Joas','Roi de Juda (2 R 12), omis par Matthieu.'],['Amatsia','Roi de Juda (2 R 14), omis par Matthieu.']],'omis par Matthieu',1],
+[46,1,[],[['Joachaz','Règne 3 mois, emmené en Égypte (2 R 23:31-34).'],['Jojakim','Père de Jéchonias, omis par Matthieu (2 R 23:36).'],['Sédécias','Dernier roi de Juda ; Jérusalem tombe en 587 av. J.-C. (2 R 25).']],'autres fils'],
+[49,1,[['Rhésa','Fils de Zorobabel selon Luc 3:27 : la lignée de Luc croise celle de Matthieu en Salathiel et Zorobabel.']]]
+].map(b=>({at:b[0],s:b[1],c:b[2],t:b[3]||[],j:b[4]||'',g:b[5]||0}));
+
+const E=[[0,'Des origines au Déluge'],[10,'Après le Déluge'],[20,'Les patriarches'],[24,'Égypte, Exode et Juges'],[32,'La royauté'],[47,'L’exil à Babylone'],[49,'Le retour d’exil'],[59,'L’accomplissement']];
+const eraOf=i=>E.filter(e=>e[0]<=i).pop()[1];
+const grpOf=i=>i<20?'Avant Abraham : seule la généalogie de Luc (3:34-38) remonte jusqu’ici, « fils d’Adam, fils de Dieu ».':i<=33?'Matthieu 1:17 — 1er groupe de quatorze générations : d’Abraham à David.':i<=47?'Matthieu 1:17 — 2e groupe : de David à la déportation à Babylone.':'Matthieu 1:17 — 3e groupe : de la déportation jusqu’au Christ.';
+
+const W=1100,CX=550,X0=124,CS=122,TH=25,ALL=[];
+const bh=b=>40+(b.t.length?b.t.length*TH+12:0);
+let y=70;const st=new Set(E.map(e=>e[0]));
+M.forEach((m,i)=>{
+  if(st.has(i)&&i)y+=46;
+  m.y=y;m.pw=Math.max(m.n.length,m.w.length*.8)*11+34;m.ph=m.w?44:32;
+  const off={'-1':0,'1':0};
+  B.filter(b=>b.at==i).forEach(b=>{b.y=y+off[b.s];off[b.s]+=bh(b)+16});
+  y+=Math.max(86,off[-1]+10,off[1]+10);
+  m.id=ALL.push({n:m.n,r:m.r,t:m.t,a:m.a,w:m.w,k:i,main:1})-1;
+});
+const H=y+30;
+let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+E.forEach((e,j)=>{
+  const top=e[0]?M[e[0]].y-60:0,bot=j<E.length-1?M[E[j+1][0]].y-60:H;
+  if(j%2==0)s+=`<rect class="band" x="0" y="${top}" width="${W}" height="${bot-top}"/>`;
+  s+=`<text class="eral r on" data-k="-1" x="${CX-415}" y="${top+30}">${e[1]}</text>`;
+});
+M.forEach((m,i)=>{if(i)s+=`<line class="trunk ln r" data-k="${i}" pathLength="1" x1="${CX}" y1="${M[i-1].y}" x2="${CX}" y2="${m.y}"/>`});
+const nd=(x,y,o,k,par,cls,lab)=>{
+  const id=ALL.push({n:o[0],t:o[1]||'',a:o[2]||0,k,par})-1;
+  return `<g class="nd r rb ${cls}" data-k="${k}" data-id="${id}">${lab}</g>`;
+};
+B.forEach(b=>{
+  const m=M[b.at],k=b.at,sd=b.s,sx=CX+sd*m.pw/2,ex=CX+sd*(X0-44);
+  const xs=b.c.map((_,q)=>CX+sd*(X0+q*CS));
+  const jx=xs.length?xs[xs.length-1]:CX+sd*X0;
+  const fx=xs.length?xs[0]:jx;
+  const d=b.y==m.y?`M${sx} ${m.y}H${fx}`:`M${sx} ${m.y}H${ex}V${b.y}H${fx}`;
+  s+=`<path class="${b.g?'gl r':'bl ln r'} rb" data-k="${k}" ${b.g?'':'pathLength="1"'} d="${d}"/>`;
+  b.c.forEach((o,q)=>{
+    if(q)s+=`<line class="${o[3]?'gl r':'bl ln r'} rb" data-k="${k}" ${o[3]?'':'pathLength="1"'} x1="${xs[q-1]}" y1="${b.y}" x2="${xs[q]}" y2="${b.y}"/>`;
+    s+=nd(xs[q],b.y,o,k,m.n,'',`<circle cx="${xs[q]}" cy="${b.y}" r="7"/><text x="${xs[q]}" y="${b.y-13}" text-anchor="middle">${o[0]}</text>`);
+  });
+  if(!b.c.length)s+=`<g class="r rb" data-k="${k}"><path class="${b.g?'gl':'bl'}" d="M${jx} ${b.y-6}l6 6-6 6-6-6z"/><text class="jn" x="${jx}" y="${b.y-13}" text-anchor="middle">${b.j}</text></g>`;
+  if(b.t.length){
+    const y0=b.y+34,yl=y0+(b.t.length-1)*TH;
+    s+=`<path class="${b.g?'gl r':'bl ln r'} rb" data-k="${k}" ${b.g?'':'pathLength="1"'} d="M${jx} ${b.y+7}V${yl}"/>`;
+    b.t.forEach((o,q)=>{const ty=y0+q*TH,tx=jx+sd*14;
+      s+=nd(tx,ty,o,k,m.n,'tip',`<path class="${b.g?'gl':'bl'}" d="M${jx} ${ty}H${tx}"/><circle cx="${tx}" cy="${ty}" r="4.5"/><text x="${tx+sd*11}" y="${ty+5}" text-anchor="${sd>0?'start':'end'}">${o[0]}</text>`);
+    });
+  }
+});
+M.forEach((m,i)=>{
+  const x=CX-m.pw/2,yy=m.y-m.ph/2;
+  s+=`<g class="pill r${m.g?' ghost':''}" data-k="${i}" data-id="${m.id}" id="p${i}"><rect x="${x}" y="${yy}" width="${m.pw}" height="${m.ph}" rx="${m.ph/2}"/>`+
+   (m.w?`<text class="nm" x="${CX}" y="${m.y-2}" text-anchor="middle">${m.n}</text><text class="ws" x="${CX}" y="${m.y+15}" text-anchor="middle">&amp; ${m.w}</text>`:`<text class="nm" x="${CX}" y="${m.y+5}" text-anchor="middle">${m.n}</text>`)+`</g>`;
+});
+s+='</svg>';
+const stage=document.getElementById('stage');stage.innerHTML=s;
+const els=[...stage.querySelectorAll('.r')];
+const $=q=>document.getElementById(q);
+const rng=$('rng'),play=$('play'),card=$('card');
+rng.max=M.length-1;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1,timer=null,sel=null;
+
+function show(id){
+  const o=ALL[id];
+  if(sel)sel.classList.remove('sel');
+  sel=stage.querySelector(`[data-id="${id}"]`);if(sel)sel.classList.add('sel');
+  const m=M[o.k];
+  card.className='card'+(o.main?'':' br');
+  card.innerHTML=`<p class="era">${o.main?'Génération '+(o.k+1)+' · '+eraOf(o.k):'Branche issue de '+o.par+' · '+eraOf(o.k)}</p><h2></h2>${o.w?'<p class="sp"></p>':''}${o.r?'<p class="ref"></p>':''}<p class="t"></p>${o.a?`<div class="life">Durée de vie : ${o.a} ans<div class="bar"><i style="width:0"></i></div></div>`:''}`;
+  card.querySelector('h2').textContent=o.n;
+  if(o.w)card.querySelector('.sp').textContent='Avec '+o.w;
+  if(o.r)card.querySelector('.ref').textContent=o.r;
+  card.querySelector('.t').textContent=o.t||(o.main?'Ancêtre de la lignée cité dans la généalogie.':'Descendant mentionné dans les généalogies de l’Ancien Testament.');
+  if(o.a)requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=card.querySelector('.bar i');if(i)i.style.width=(o.a/969*100)+'%'}));
+}
+function follow(k,smooth){
+  const m=M[k];
+  stage.scrollTo({top:m.y-stage.clientHeight*.38,left:CX-stage.clientWidth/2,behavior:smooth&&!RM?'smooth':'auto'});
+}
+function setK(k,smooth=true,doFollow=true){
+  k=Math.max(0,Math.min(M.length-1,k));
+  const p=$('p'+cur);if(p)p.classList.remove('cur');
+  cur=k;
+  for(const el of els){const kk=+el.dataset.k;if(kk>=0)el.classList.toggle('on',kk<=k)}
+  $('p'+k).classList.add('cur');
+  rng.value=k;
+  $('gen').textContent=`Génération ${k+1} sur ${M.length}`;
+  $('era').textContent=eraOf(k);
+  $('grp').textContent=grpOf(k);
+  show(M[k].id);
+  if(doFollow)follow(k,smooth);
+}
+const spd=()=>+$('speed').value;
+function tick(){if(cur>=M.length-1){stop();return}setK(cur+1);timer=setTimeout(tick,spd())}
+function start(){if(cur>=M.length-1)setK(0,false);play.textContent='❚❚ Pause';clearTimeout(timer);timer=setTimeout(tick,spd()*.6)}
+function stop(){clearTimeout(timer);timer=null;play.textContent='▶ Lecture'}
+const toggle=()=>timer?stop():start();
+play.onclick=toggle;
+$('prev').onclick=()=>{stop();setK(cur-1)};
+$('next').onclick=()=>{stop();setK(cur+1)};
+$('restart').onclick=()=>{stop();setK(0,false);start()};
+$('all').onclick=()=>{stop();setK(M.length-1)};
+rng.oninput=()=>{stop();setK(+rng.value,false)};
+stage.addEventListener('click',e=>{
+  const g=e.target.closest('[data-id]');if(!g||!g.classList.contains('on'))return;
+  stop();show(+g.dataset.id);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('select,input,button'))return;
+  if(e.key==' '){e.preventDefault();toggle()}
+  else if(e.key=='ArrowRight'||e.key=='ArrowDown'){e.preventDefault();stop();setK(cur+1)}
+  else if(e.key=='ArrowLeft'||e.key=='ArrowUp'){e.preventDefault();stop();setK(cur-1)}
+});
+setK(0,false);
+if(!RM)setTimeout(start,700);
+}
+</script>
+</body>
+</html>

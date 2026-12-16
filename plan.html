@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le fil du plan de Dieu</title>
+<meta name="claude:search" content="Carte animée et interactive des liens entre les personnages et les peuples de la Bible, de la Genèse aux Actes : liens de sang, mariages, alliances de Dieu, rencontres et conflits, annonces et accomplissements. Un récit en 12 étapes montre comment la promesse d'Éden, les alliances avec Noé, Abraham, Moïse et David et la nouvelle alliance convergent vers Jésus puis s'ouvrent aux nations. On peut cliquer sur chaque personnage pour voir toutes ses connexions, filtrer par type de lien et zoomer. Sorte de réseau ou de graphe biblique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131117);--band:light-dark(#f4f2ee,#1b1820);--band2:light-dark(#fbeef0,#2a1419);
+--ink:light-dark(#1c1a22,#eeeaf2);--mut:light-dark(#625d6b,#a9a2b3);--line:light-dark(#d9d5ce,#332e3a);
+--red:light-dark(#9e1430,#e5506b);--redbg:light-dark(#7d0f24,#4a0a17);
+--s:light-dark(#9e1430,#e5506b);--m:light-dark(#b07000,#e6b84d);--a:light-dark(#6a3fb0,#b897ee);--c:light-dark(#5a6270,#a3acb8);--f:light-dark(#1d6c78,#5bbcc8);
+--card:light-dark(#ffffff,#1a171f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--redbg);color:#fff;padding:16px 20px}
+header div{max-width:1600px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+h1{font:700 clamp(24px,3.4vw,40px)/1.05 Cinzel,Georgia,serif;margin:0}
+header p{margin:0;opacity:.9;font-size:15px;max-width:70ch}
+main{max-width:1600px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.left{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;font:600 14px "Source Sans 3",sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip i{width:18px;height:4px;border-radius:2px;display:block}
+.chip[aria-pressed=false]{opacity:.45}.chip[aria-pressed=false] i{background:var(--line)!important}
+.zoom{margin-left:auto;display:flex;gap:6px}
+#stage{height:calc(100vh - 150px);min-height:440px;overflow:auto;outline:none}
+#stage svg{display:block}
+aside{padding:16px 18px 22px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 86px);min-height:500px;overflow:auto}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,.chip:focus-visible,#stage:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+#play{background:var(--red);border-color:var(--red);color:#fff;min-width:116px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots button{min-height:30px;width:30px;padding:0;border-radius:15px;font-size:13px}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--band);border-top:4px solid var(--red);border-radius:4px 4px 12px 12px;padding:16px 18px}
+.card.nd{border-top-color:var(--f)}
+.kick{font-size:14px;color:var(--mut);margin:0}
+.card h2{font:700 26px/1.12 Cinzel,Georgia,serif;margin:4px 0 8px}
+.card p{margin:0 0 8px}
+.ref{font-size:14px;color:var(--f);font-weight:600}
+ul.links{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+ul.links li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+ul.links li b{font-weight:700}
+ul.links li span{color:var(--mut);font-size:13.5px}
+ul.links li i{width:12px;height:12px;border-radius:6px;margin-top:5px}
+h3{font:700 15px "Source Sans 3",sans-serif;margin:10px 0 0;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:auto 0 0}
+/* svg */
+.bd{fill:var(--band)}.bdm{fill:var(--band2)}
+.rl{font:700 15px Cinzel,Georgia,serif;fill:var(--mut)}
+.ax{font:600 15px "Source Sans 3",sans-serif;fill:var(--mut)}
+.e{fill:none;stroke-width:2;transition:opacity .5s,stroke-width .4s;opacity:.5}
+.e.s{stroke:var(--s)}.e.m{stroke:var(--m)}.e.a{stroke:var(--a);stroke-width:2.6}.e.c{stroke:var(--c)}.e.f{stroke:var(--f);stroke-dasharray:6 5}
+.e.m{stroke-dasharray:1.5 4;stroke-linecap:round;stroke-width:3}
+.foc .e{opacity:.05}.foc .e.on{opacity:1;stroke-width:3}
+.off{display:none}
+.el{font:600 14px "Source Sans 3",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;opacity:0;transition:opacity .4s;pointer-events:none}
+.foc .el.on{opacity:1}
+.n{cursor:pointer;transition:opacity .5s}
+.n .sh{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.n.r6 .sh{fill:var(--red);stroke:var(--red)}
+.n.k-a .sh{fill:var(--m);stroke:var(--m)}
+.n text{font:600 15px "Source Sans 3",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.n.r6 text{font-weight:700;font-size:16px}
+.n:focus{outline:none}.n:focus-visible .sh{stroke:var(--f);stroke-width:4}
+.foc .n{opacity:.16}.foc .n.on{opacity:1}
+.n.sel .sh{stroke:var(--f);stroke-width:4}
+.n .ring{fill:none;stroke:var(--red);stroke-width:2;opacity:0}
+.foc .n.on .ring{animation:pulse 1.6s ease-out 1}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+.n .ring{transform-box:fill-box;transform-origin:center}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.left{border-right:0;border-bottom:1px solid var(--line)}#stage{height:60vh;min-height:340px}aside{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){.e,.n,.el{transition:none!important}.n .ring{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>Le fil du plan de Dieu</h1><p>Liens de sang, mariages, alliances, rencontres et accomplissements entre les personnages et les peuples de la Bible, de la Genèse aux Actes.</p></div></header>
+<main>
+<div class="left">
+<div class="bar" id="filters"></div>
+<div id="stage" tabindex="0" aria-label="Carte des liens bibliques"></div>
+</div>
+<aside>
+<div class="ctrl">
+<button id="play">▶ Lecture</button>
+<button id="prev" aria-label="Étape précédente">◀</button>
+<button id="next" aria-label="Étape suivante">▶▶</button>
+<button id="all">Tout voir</button>
+</div>
+<div class="dots" id="dots"></div>
+<div class="card" id="card"></div>
+<p class="note">De gauche à droite : de la Genèse aux Actes. Les liens « annonce et accomplissement » suivent les citations du Nouveau Testament lui-même. Cliquez sur un nom pour voir toutes ses connexions. Noms selon la Bible Louis Segond.</p>
+</aside>
+</main>
+<script>
+{
+const ROWS=['Alliances de Dieu','Nations de Japhet','Empires d’Orient','Nations de Cham','Édom et Amalek','Cousins d’Israël','Lignée du Messie','Mères de la lignée','Prêtres (Lévi)','Benjamin','Prophètes et Nord'];
+const N=[
+['a315','Promesse d’Éden',.5,0,'a','Dieu annonce que la descendance de la femme écrasera la tête du serpent : première annonce du Sauveur.','Gn 3:15'],
+['anoe','Alliance avec Noé',1.4,0,'a','Plus jamais de déluge ; l’arc-en-ciel en est le signe. Alliance avec toute l’humanité.','Gn 9:8-17'],
+['aabr','Alliance avec Abraham',2.9,0,'a','Une terre, une descendance, et la bénédiction de toutes les familles de la terre par lui.','Gn 12:1-3 ; 15 ; 17'],
+['asin','Alliance du Sinaï',5.1,0,'a','La Loi donnée à Israël par Moïse ; le peuple devient « un royaume de prêtres ».','Ex 19–24'],
+['adav','Alliance avec David',6.9,0,'a','« Ta maison et ton règne seront pour toujours assurés » : un fils de David régnera à jamais.','2 S 7:12-16'],
+['ajer','Nouvelle alliance annoncée',8.5,0,'a','« Je mettrai ma loi au-dedans d’eux… je pardonnerai leur iniquité. »','Jr 31:31-34'],
+['acene','Nouvelle alliance scellée',10.4,0,'a','« Cette coupe est la nouvelle alliance en mon sang, qui est répandu pour vous. »','Lc 22:20 ; Hé 8'],
+['japhet','Japhet',1.6,1,'p','Fils de Noé, père des peuples des côtes et des îles (Gomer, Magog, Madaï, Javan…).','Gn 10:2-5'],
+['grecs','Grecs (Javan)',8.9,1,'n','Descendants de Javan, fils de Japhet. Le Nouveau Testament est écrit dans leur langue.','Gn 10:2 ; Ac 17'],
+['rome','Rome',9.8,1,'n','Empire qui gouverne la Judée au temps de Jésus ; Pilate le fait crucifier.','Lc 2:1 ; Jn 19'],
+['corneille','Corneille',11.3,1,'p','Centurion romain, premier païen baptisé avec sa maison.','Ac 10'],
+['babel','Babel',2.0,2,'n','Fondée par Nimrod ; la tour de Babel disperse l’humanité et ses langues.','Gn 10:8-10 ; 11:1-9'],
+['assyrie','Assyrie (Ninive)',7.5,2,'n','Détruit le royaume du Nord en 722 av. J.-C. ; Ninive se repent à la prédication de Jonas.','2 R 17 ; Jon 3'],
+['babylone','Babylone',8.2,2,'n','Détruit Jérusalem et le Temple en 587 av. J.-C. et déporte Juda.','2 R 25 ; Dn 1'],
+['perse','Perse (Cyrus)',8.9,2,'n','Cyrus permet le retour des exilés et la reconstruction du Temple. Esther devient reine de Perse.','Esd 1 ; És 45:1'],
+['mages','Mages d’Orient',9.8,2,'p','Savants venus d’Orient, guidés par l’étoile, pour adorer « le roi des Juifs ».','Mt 2:1-12'],
+['cham','Cham',1.4,3,'p','Fils de Noé, père de Cusch, Mitsraïm (Égypte), Puth et Canaan.','Gn 10:6'],
+['cusch','Cusch (Éthiopie)',2.0,3,'n','Peuple du Haut-Nil, issu de Cham ; Nimrod en descend.','Gn 10:6-8'],
+['canaan','Canaan',2.7,3,'n','Peuples du pays promis à Abraham.','Gn 10:15-19'],
+['agar','Agar',3.4,3,'p','Servante égyptienne de Sara, mère d’Ismaël : « Tu es le Dieu qui me voit. »','Gn 16'],
+['egypte','Égypte',4.6,3,'n','Refuge de Jacob, lieu d’esclavage, puis de l’Exode. L’enfant Jésus y sera aussi réfugié.','Gn 46 ; Ex 12 ; Mt 2:13-15'],
+['simon','Simon de Cyrène',10.3,3,'p','Venu de Cyrène, en Libye, il est contraint de porter la croix de Jésus.','Lc 23:26'],
+['eunuque','L’eunuque éthiopien',11.3,3,'p','Ministre de la reine d’Éthiopie, baptisé par Philippe après avoir lu Ésaïe 53.','Ac 8:26-39'],
+['esau','Ésaü (Édom)',3.9,4,'p','Jumeau de Jacob, père des Édomites.','Gn 25 ; 36'],
+['amalek','Amalek',5.4,4,'n','Petit-fils d’Ésaü ; premier peuple à attaquer Israël au désert.','Gn 36:12 ; Ex 17:8-16'],
+['agag','Agag',6.4,4,'p','Roi amalécite épargné par Saül contre l’ordre de Dieu.','1 S 15'],
+['haman','Haman',8.5,4,'p','« L’Agaguite » : il veut exterminer les Juifs de Perse ; Esther et Mardochée l’en empêchent.','Est 3–7'],
+['herode','Hérode le Grand',9.6,4,'p','Roi de Judée d’origine iduméenne (Édom) ; il tente de faire tuer l’enfant Jésus.','Mt 2 ; Flavius Josèphe'],
+['cain','Caïn',.8,5,'p','Fils aîné d’Adam, meurtrier de son frère.','Gn 4'],
+['lot','Lot',2.4,5,'p','Neveu d’Abraham, sauvé de Sodome.','Gn 11:27 ; 19'],
+['ismael','Ismaël (Arabes)',3.3,5,'p','Fils d’Abraham et d’Agar ; Dieu promet d’en faire une grande nation.','Gn 17:20 ; 25:12-18'],
+['madian','Madian (Jéthro)',4.5,5,'n','Fils d’Abraham et de Ketura. Jéthro, prêtre de Madian, devient le beau-père de Moïse.','Gn 25:2 ; Ex 2–3 ; 18'],
+['moab','Moab',5.9,5,'n','Peuple issu de Lot, d’où vient Ruth.','Gn 19:37 ; Rt 1'],
+['samarie','Samaritains',7.9,5,'n','Après la chute du royaume du Nord, l’Assyrie y installe d’autres peuples : naissance des Samaritains.','2 R 17:24-41'],
+['adam','Adam',.3,6,'p','Premier homme ; Luc l’appelle « fils de Dieu ».','Gn 1–5 ; Lc 3:38'],
+['noe','Noé',1.4,6,'p','Sauvé du Déluge avec sa famille : nouveau départ de l’humanité.','Gn 6–9'],
+['sem','Sem',2.1,6,'p','Fils de Noé, ancêtre d’Abraham.','Gn 9:26 ; 11:10'],
+['abraham','Abraham',2.9,6,'p','Père des croyants, appelé à quitter Ur des Chaldéens.','Gn 12–25 ; Rm 4'],
+['isaac','Isaac',3.6,6,'p','Fils de la promesse ; offert sur le mont Morija puis épargné.','Gn 21–22'],
+['jacob','Jacob (Israël)',4.25,6,'p','Père des douze tribus.','Gn 25–50'],
+['juda','Juda',4.95,6,'p','« Le sceptre ne s’éloignera point de Juda. »','Gn 49:10'],
+['boaz','Boaz',6.1,6,'p','Le « rédempteur » de Ruth, arrière-grand-père de David.','Rt 2–4'],
+['david','David',6.9,6,'p','Berger devenu roi, vers 1000 av. J.-C.','1 S 16 ; 2 S 7'],
+['salomon','Salomon',7.6,6,'p','Fils de David et de Bath-Schéba ; il bâtit le Temple.','1 R 1–11'],
+['zorobabel','Zorobabel',8.7,6,'p','Descendant de David, il ramène les exilés et rebâtit le Temple.','Esd 3 ; Ag 2:23'],
+['josephE','Joseph de Nazareth',9.5,6,'p','Fils de David, époux de Marie, père légal de Jésus.','Mt 1:16-25'],
+['jesus','Jésus',10.3,6,'p','« Fils de David, fils d’Abraham » (Mt 1:1), « fils d’Adam » (Lc 3:38) : en lui convergent les alliances.','Mt 1 ; Lc 3'],
+['eglise','L’Église',11.4,6,'n','Juifs et nations réunis : « Si vous êtes à Christ, vous êtes la descendance d’Abraham. »','Ac 2 ; Ga 3:28-29 ; Ep 2:14'],
+['eve','Ève',.3,7,'p','« Mère de tous les vivants. »','Gn 3:20'],
+['sara','Sara',2.9,7,'p','Épouse d’Abraham, mère d’Isaac à 90 ans.','Gn 17–21'],
+['rebecca','Rébecca',3.6,7,'p','Épouse d’Isaac, mère d’Ésaü et de Jacob.','Gn 24–27'],
+['lea','Léa',4.05,7,'p','Mère de Ruben, Siméon, Lévi, Juda, Issacar et Zabulon.','Gn 29–30'],
+['rachel','Rachel',4.5,7,'p','Épouse aimée de Jacob, mère de Joseph et de Benjamin.','Gn 29–35'],
+['tamar','Tamar',5.0,7,'p','Belle-fille de Juda, mère de Pérets ; 1re femme citée par Matthieu.','Gn 38 ; Mt 1:3'],
+['rahab','Rahab',5.6,7,'p','Cananéenne de Jéricho, sauvée par sa foi ; mère de Boaz.','Jos 2 ; 6:25 ; Mt 1:5 ; Hé 11:31'],
+['ruth','Ruth',6.15,7,'p','Moabite fidèle : « Ton peuple sera mon peuple, et ton Dieu sera mon Dieu. »','Rt 1:16 ; Mt 1:5'],
+['bathsheba','Bath-Schéba',6.9,7,'p','« Femme d’Urie », mère de Salomon.','2 S 11–12 ; Mt 1:6'],
+['marie','Marie',9.9,7,'p','Mère de Jésus, de laquelle « est né Jésus, qui est appelé Christ ».','Mt 1:16 ; Lc 1'],
+['abel','Abel',.8,8,'p','Berger dont l’offrande est agréée ; premier juste mis à mort.','Gn 4 ; Hé 11:4'],
+['melki','Melchisédek',2.5,8,'p','Roi de Salem et prêtre du Dieu Très-Haut ; il bénit Abraham avec le pain et le vin.','Gn 14:18-20 ; Ps 110:4'],
+['levi','Lévi',4.3,8,'p','Fils de Jacob et de Léa ; tribu des prêtres.','Gn 29:34 ; Nb 3'],
+['moise','Moïse',5.0,8,'p','Lévite, libérateur d’Égypte et médiateur de la Loi.','Ex 2 – Dt 34'],
+['aaron','Aaron',5.55,8,'p','Frère de Moïse, premier grand-prêtre.','Ex 28'],
+['zach','Zacharie & Élisabeth',9.0,8,'p','Prêtre et « fille d’Aaron », parents de Jean-Baptiste ; Élisabeth est parente de Marie.','Lc 1:5-36'],
+['jean','Jean-Baptiste',9.95,8,'p','Le précurseur : « Voici l’Agneau de Dieu, qui ôte le péché du monde. »','Lc 1 ; Jn 1:29'],
+['benjamin','Benjamin',4.65,9,'p','Dernier fils de Jacob et de Rachel.','Gn 35:18'],
+['saul','Saül',6.3,9,'p','Benjamite, premier roi d’Israël, rejeté au profit de David.','1 S 9–31'],
+['mardochee','Mardochée & Esther',8.5,9,'p','Benjamites exilés en Perse ; Esther, devenue reine, sauve son peuple.','Est 2:5-7'],
+['paul','Paul (Saul de Tarse)',11.0,9,'p','De la tribu de Benjamin, il devient l’apôtre des nations.','Ph 3:5 ; Ac 9 ; Rm 11:1'],
+['henoc','Hénoc',.9,10,'p','Il marcha avec Dieu et fut enlevé sans mourir.','Gn 5:24 ; Hé 11:5'],
+['joseph','Joseph',4.6,10,'p','Fils de Rachel, vendu par ses frères ; il sauve l’Égypte et sa famille.','Gn 37–50'],
+['josue','Josué',5.6,10,'p','De la tribu d’Éphraïm, il conduit Israël en Canaan. Son nom hébreu est le même que celui de Jésus.','Nb 13:8,16 ; Jos 1'],
+['nathan','Nathan',6.6,10,'p','Prophète qui annonce à David l’alliance éternelle, puis lui reproche son péché.','2 S 7 ; 12'],
+['elie','Élie',7.1,10,'p','Prophète enlevé au ciel ; son retour est annoncé avant « le jour de l’Éternel ».','2 R 2 ; Ml 4:5'],
+['jonas','Jonas',7.55,10,'p','Envoyé à Ninive ; trois jours dans le ventre du poisson.','Jon 1–3'],
+['esaie','Ésaïe',8.0,10,'p','Annonce l’Emmanuel et le Serviteur souffrant.','És 7:14 ; 53'],
+['jeremie','Jérémie',8.45,10,'p','Prophète de la chute de Jérusalem et de la nouvelle alliance.','Jr 31'],
+['daniel','Daniel',8.9,10,'p','Exilé à Babylone ; il voit venir « un fils d’homme » sur les nuées.','Dn 7:13-14'],
+['samaritaine','La Samaritaine',10.25,10,'p','Femme de Samarie à qui Jésus se révèle comme le Messie.','Jn 4'],
+['pierre','Pierre',10.95,10,'p','Apôtre ; à la Pentecôte puis chez Corneille, il ouvre la porte aux Juifs puis aux nations.','Ac 2 ; 10']
+].map(a=>({id:a[0],n:a[1],x:a[2],r:a[3],k:a[4],t:a[5],ref:a[6]}));
+const T={s:'Sang et peuple',m:'Mariage ou union',a:'Alliance de Dieu',c:'Rencontre ou conflit',f:'Annonce et accomplissement'};
+const L=`a315 anoe a promesse maintenue|anoe aabr a une famille choisie|aabr asin a un peuple|asin adav a un roi|adav ajer a un cœur nouveau|ajer acene a accomplie
+a315 adam a promesse donnée après la chute|Gn 3:15
+a315 eve a « la postérité de la femme »|Gn 3:15
+anoe noe a alliance et arc-en-ciel|Gn 9:9
+aabr abraham a alliance et circoncision|Gn 15:18 ; 17
+aabr isaac a alliance renouvelée|Gn 26:3
+aabr jacob a alliance renouvelée|Gn 28:13
+asin moise a médiateur de la Loi|Ex 24:8
+adav david a trône éternel|2 S 7:16
+nathan adav a annonce l’alliance|2 S 7:4-17
+ajer jeremie a annonce la nouvelle alliance|Jr 31:31
+acene jesus a scellée dans son sang|Lc 22:20
+acene eglise a peuple de la nouvelle alliance|Hé 8:10
+a315 jesus f « né d’une femme »|Ga 4:4
+aabr eglise f toutes les nations bénies|Ga 3:8,29
+adav jesus f le trône de David pour toujours|Lc 1:32-33
+adam cain s fils|Gn 4:1
+adam abel s fils|Gn 4:2
+adam noe s par Seth, 10 générations|Gn 5
+noe sem s fils|Gn 5:32
+noe japhet s fils|Gn 5:32
+noe cham s fils|Gn 5:32
+cham cusch s fils|Gn 10:6
+cham canaan s fils|Gn 10:6
+cham egypte s Mitsraïm, fils de Cham|Gn 10:6
+cusch babel s Nimrod, fils de Cusch, fonde Babel|Gn 10:8-10
+japhet grecs s Javan, fils de Japhet|Gn 10:2
+sem abraham s par Héber, 9 générations|Gn 11:10-26
+abraham isaac s fils|Gn 21:3
+abraham ismael s fils|Gn 16:15
+abraham madian s fils de Ketura|Gn 25:2
+abraham lot s oncle et neveu|Gn 11:27
+lot moab s père de Moab|Gn 19:37
+agar ismael s mère|Gn 16:15
+agar egypte s Égyptienne|Gn 16:1
+sara isaac s mère|Gn 21:2
+isaac esau s fils|Gn 25:25
+isaac jacob s fils|Gn 25:26
+rebecca jacob s mère|Gn 25:26
+esau amalek s petit-fils|Gn 36:12
+amalek agag s roi amalécite|1 S 15:8
+agag haman s « l’Agaguite »|Est 3:1
+esau herode s Iduméen, peuple d’Édom|Flavius Josèphe
+jacob juda s fils|Gn 29:35
+jacob levi s fils|Gn 29:34
+jacob joseph s fils|Gn 30:24
+jacob benjamin s fils|Gn 35:18
+lea juda s mère|Gn 29:35
+lea levi s mère|Gn 29:34
+rachel joseph s mère|Gn 30:24
+rachel benjamin s mère|Gn 35:18
+juda boaz s par Pérets… Salmon|Rt 4:18-21
+rahab boaz s mère|Mt 1:5
+ruth moab s Moabite|Rt 1:4
+rahab canaan s Cananéenne|Jos 2:1
+boaz david s par Obed et Isaï|Rt 4:22
+david salomon s fils|2 S 12:24
+bathsheba salomon s mère|2 S 12:24
+salomon zorobabel s rois de Juda, puis l’exil|Mt 1:7-12
+zorobabel josephE s Abiud… Jacob|Mt 1:13-16
+josephE jesus s père légal|Mt 1:16
+marie jesus s mère|Lc 2:7
+levi moise s arrière-petit-fils|Ex 6:16-20
+levi aaron s arrière-petit-fils|Ex 6:16-20
+aaron zach s descendants d’Aaron|Lc 1:5
+zach jean s fils|Lc 1:57-63
+zach marie s Élisabeth, parente de Marie|Lc 1:36
+benjamin saul s Benjamite|1 S 9:1-2
+benjamin mardochee s Benjamite|Est 2:5
+benjamin paul s de la tribu de Benjamin|Ph 3:5
+joseph josue s tribu d’Éphraïm|Nb 13:8
+joseph samarie s Éphraïm, cœur du royaume du Nord|1 R 12
+samarie samaritaine s Samaritaine|Jn 4:9
+corneille rome s centurion romain|Ac 10:1
+eunuque cusch s Éthiopien|Ac 8:27
+adam eve m couple originel|Gn 2:24
+abraham sara m époux|Gn 11:29
+abraham agar m union|Gn 16:3
+isaac rebecca m époux|Gn 24:67
+jacob lea m époux|Gn 29:23
+jacob rachel m époux|Gn 29:28
+juda tamar m union|Gn 38:18
+boaz ruth m le rédempteur l’épouse|Rt 4:13
+david bathsheba m époux|2 S 11:27
+josephE marie m époux|Mt 1:24
+moise madian m épouse Séphora, fille de Jéthro|Ex 2:21
+salomon egypte m épouse la fille du pharaon|1 R 3:1
+aaron juda m épouse Élischéba, sœur de Nachschon|Ex 6:23
+mardochee perse m Esther épouse le roi Assuérus|Est 2:17
+cain abel c meurtre|Gn 4:8
+abraham melki c bénédiction, pain et vin|Gn 14:18-20
+isaac ismael c rivalité|Gn 21:9 ; Ga 4:29
+jacob esau c rivalité des jumeaux|Gn 27 ; 33
+joseph egypte c vendu, puis gouverneur ; épouse Asnath|Gn 41:41-45
+moise egypte c l’Exode|Ex 12–14
+amalek moise c combat à Rephidim|Ex 17:8-13
+josue rahab c sauvée à Jéricho|Jos 6:25
+josue canaan c conquête|Jos 1–12
+saul agag c l’épargne et désobéit|1 S 15
+saul david c beau-père, puis persécuteur|1 S 18–26
+nathan david c reproche après Bath-Schéba|2 S 12
+haman mardochee c complot déjoué|Est 3–7
+perse zorobabel c édit de Cyrus : retour|Esd 1–3
+babylone daniel c exilé à la cour|Dn 1
+babylone jeremie c annonce 70 ans d’exil|Jr 25:11
+babylone zorobabel c né en exil|1 Ch 3:17-19
+assyrie jonas c Ninive se repent|Jon 3
+assyrie samarie c déporte et repeuple le Nord|2 R 17
+samaritaine jesus c au puits de Jacob|Jn 4
+herode jesus c massacre des enfants|Mt 2:16
+herode mages c interroge les mages|Mt 2:7
+mages jesus c adoration|Mt 2:11
+rome jesus c crucifié sous Ponce Pilate|Jn 19
+simon jesus c porte la croix|Lc 23:26
+jean jesus c le baptême|Mt 3:13
+elie jesus c Transfiguration, avec Moïse|Mt 17:3
+pierre jesus c disciple|Mt 16:16
+pierre corneille c baptême des premiers païens|Ac 10
+pierre eglise c Pentecôte|Ac 2:41
+paul eglise c apôtre des nations|Rm 11:13
+paul grecs c Athènes, Corinthe|Ac 17–18
+paul rome c témoin à Rome|Ac 28
+eunuque eglise c baptisé par Philippe|Ac 8:38
+corneille eglise c baptisé avec sa maison|Ac 10:48
+eunuque esaie f lit Ésaïe 53|Ac 8:32
+egypte jesus f « D’Égypte j’ai appelé mon fils »|Os 11:1 ; Mt 2:15
+eglise babel f Babel disperse, la Pentecôte rassemble|Gn 11 ; Ac 2:6
+eglise perse f Mèdes et Élamites à la Pentecôte|Ac 2:9
+eglise ismael f Arabes à la Pentecôte|Ac 2:11
+eglise egypte f Égypte et Libye à la Pentecôte|Ac 2:10
+adam jesus f le dernier Adam|1 Co 15:45
+abel jesus f un sang qui parle mieux|Hé 12:24
+henoc elie f enlevés sans mourir|Gn 5:24 ; 2 R 2:11
+melki jesus f prêtre selon l’ordre de Melchisédek|Ps 110:4 ; Hé 7
+isaac jesus f le fils unique offert|Gn 22 ; Hé 11:17-19
+moise jesus f « un prophète comme moi »|Dt 18:15 ; Ac 3:22
+elie jean f l’Élie qui devait venir|Ml 4:5 ; Mt 11:14
+jonas jesus f le signe de Jonas|Mt 12:40
+esaie jesus f l’Emmanuel|És 7:14 ; Mt 1:23
+daniel jesus f le Fils de l’homme|Dn 7:13 ; Mt 26:64
+josue jesus f même nom : « l’Éternel sauve »|Mt 1:21 ; Hé 4:8`;
+const E=[];
+for(const line of L.split('\n')){
+  const parts=line.split('|');
+  let i=0;
+  while(i<parts.length){
+    const m=parts[i].match(/^(\S+) (\S+) ([smacf]) (.+)$/);
+    let ref='';
+    if(parts[i+1]&&!/^(\S+) (\S+) ([smacf]) /.test(parts[i+1])){ref=parts[i+1];i++}
+    if(m)E.push({a:m[1],b:m[2],t:m[3],l:m[4],ref});
+    i++;
+  }
+}
+const byId={};N.forEach(n=>byId[n.id]=n);
+E.forEach(e=>{if(!byId[e.a]||!byId[e.b])console.error('lien inconnu',e.a,e.b)});
+
+const STEPS=[
+['La promesse d’Éden','a315 adam eve cain abel henoc','Dès la chute, Dieu annonce qu’un descendant de la femme écrasera la tête du serpent (Gn 3:15). Le premier conflit, Caïn contre Abel, montre ce que produit le péché ; le sang d’Abel annonce un autre sang « qui parle mieux » (Hé 12:24).'],
+['Noé et la table des nations','anoe a315 noe adam sem japhet cham cusch canaan egypte','Après le Déluge, Dieu fait alliance avec toute l’humanité (Gn 9). Les trois fils de Noé donnent la « table des nations » (Gn 10) : Japhet vers le nord et les îles, Cham vers l’Afrique et Canaan, Sem vers l’Orient. Toutes ces nations reviendront dans l’histoire.'],
+['Babel : l’humanité dispersée','babel cusch cham sem noe eglise','Unis dans l’orgueil, les hommes bâtissent Babel ; Dieu confond leur langue et les disperse (Gn 11). La Pentecôte fera l’inverse : chacun entendra l’Évangile dans sa propre langue (Ac 2:6).'],
+['Abraham : une famille pour bénir le monde','aabr anoe abraham sem sara agar ismael lot madian melki canaan egypte','Dieu appelle Abraham : « Toutes les familles de la terre seront bénies en toi » (Gn 12:3). Autour de lui naissent des peuples cousins d’Israël : Ismaël (les Arabes), Madian, et Moab par Lot. Melchisédek, roi-prêtre de Salem, le bénit avec le pain et le vin.'],
+['Isaac et Jacob : le choix de la grâce','aabr abraham isaac sara rebecca ismael esau jacob','La promesse passe par Isaac, offert sur le mont Morija puis épargné (Gn 22), puis par Jacob plutôt qu’Ésaü, « non à cause des œuvres, mais par celui qui appelle » (Rm 9:11-13). Ésaü devient Édom, un peuple qui reparaîtra jusqu’à Hérode.'],
+['Les douze tribus et l’Égypte','jacob lea rachel juda levi joseph benjamin tamar egypte','Jacob, renommé Israël, a douze fils. Trois lignes se dessinent : Juda pour la royauté, Lévi pour le sacerdoce, Joseph et Benjamin, fils de Rachel. Joseph, vendu par ses frères, devient gouverneur d’Égypte : « Vous aviez médité de me faire du mal, Dieu l’a changé en bien » (Gn 50:20).'],
+['Le Sinaï : un peuple et une Loi','asin aabr moise aaron levi egypte madian amalek juda josue joseph','Dieu libère Israël d’Égypte par Moïse, un lévite marié à une Madianite. Au Sinaï, il donne la Loi et fait d’Israël son peuple. Aaron épouse une femme de Juda : prêtres et rois sont liés. Amalek, descendant d’Ésaü, attaque le premier.'],
+['Les étrangères de la lignée','rahab canaan josue ruth moab lot boaz juda tamar','Matthieu cite des femmes venues de l’extérieur : Rahab la Cananéenne, sauvée à Jéricho, et Ruth la Moabite, descendante de Lot. Elles deviennent mères de la lignée de David : les nations sont déjà accueillies dans la famille du Messie.'],
+['David : l’alliance royale','adav asin david boaz nathan bathsheba salomon saul agag amalek benjamin','Saül le benjamite échoue, notamment en épargnant Agag l’Amalécite. Dieu choisit David et lui promet, par le prophète Nathan, un descendant dont le règne n’aura pas de fin (2 S 7). Salomon, fils de Bath-Schéba, bâtit le Temple.'],
+['Prophètes, exil et retour','ajer adav elie jonas esaie jeremie daniel assyrie babylone perse samarie joseph zorobabel salomon mardochee haman agag benjamin','Le royaume se divise. L’Assyrie emporte le Nord, d’où viendront les Samaritains ; Babylone détruit Jérusalem. Les prophètes annoncent l’Emmanuel, le Serviteur souffrant, le Fils de l’homme et une nouvelle alliance écrite dans les cœurs (Jr 31). Cyrus permet le retour ; en Perse, Esther et Mardochée, benjamites, déjouent Haman l’Agaguite.'],
+['Jésus : tout converge','jesus acene a315 adav josephE marie zorobabel zach jean elie herode esau mages rome samaritaine simon adam abel isaac moise melki jonas esaie daniel josue egypte','Jésus est « fils de David, fils d’Abraham » (Mt 1:1) et, selon Luc, « fils d’Adam ». Par Marie, parente d’Élisabeth, la lignée de Juda touche celle d’Aaron. Hérode l’Iduméen, héritier d’Ésaü, cherche à le tuer. Adam, Abel, Isaac, Moïse, Melchisédek et Jonas sont lus comme des annonces du Christ. À la Cène, il scelle la nouvelle alliance.'],
+['L’Église : les nations rassemblées','eglise acene aabr jesus pierre paul benjamin corneille rome eunuque cusch esaie grecs perse egypte ismael babel','À la Pentecôte, des Juifs venus de toutes les nations entendent l’Évangile dans leur langue. Pierre baptise Corneille le Romain, Philippe l’Éthiopien qui lisait Ésaïe 53, et Paul, benjamite comme Saül, l’annonce aux Grecs et jusqu’à Rome. La promesse faite à Abraham s’accomplit : « Vous êtes la descendance d’Abraham, héritiers selon la promesse » (Ga 3:29).']
+].map(s=>({h:s[0],ids:new Set(s[1].split(' ')),t:s[2]}));
+
+const W=1580,H=842,X=u=>160+u*120,Y=r=>48+r*70;
+let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`;
+ROWS.forEach((r,i)=>{svg+=`<rect class="${i==6?'bdm':i%2?'bd':''}" ${i%2||i==6?'':'fill="none"'} x="0" y="${Y(i)-35}" width="${W}" height="70"/><text class="rl" x="12" y="${Y(i)+5}">${r}</text>`});
+[['Origines',.5],['Déluge et nations',1.7],['Patriarches',3.4],['Égypte et Exode',5.0],['Juges',6.0],['Royauté',7.1],['Exil et retour',8.5],['Évangiles',10.0],['Actes',11.2]].forEach(a=>svg+=`<text class="ax" x="${X(a[1])}" y="${H-10}" text-anchor="middle">${a[0]}</text>`);
+svg+='<g id="eg">';
+const sameCnt={};
+E.forEach((e,i)=>{
+  const A=byId[e.a],B=byId[e.b];if(!A||!B)return;
+  const x1=X(A.x),y1=Y(A.r),x2=X(B.x),y2=Y(B.r),dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+  let bend=A.r==B.r?-Math.min(70,len*.22):len*.1*(i%2?1:-1);
+  if(A.r==B.r&&A.r==0)bend=Math.min(40,len*.15);
+  const cx=(x1+x2)/2-dy/len*bend,cy=(y1+y2)/2+dx/len*bend;
+  e.mx=.25*x1+.5*cx+.25*x2;e.my=.25*y1+.5*cy+.25*y2;
+  svg+=`<path class="e ${e.t}" data-e="${i}" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}"/>`;
+});
+E.forEach((e,i)=>{if(e.mx!=null)svg+=`<text class="el" data-l="${i}" x="${e.mx}" y="${e.my+4}" text-anchor="middle">${e.l}</text>`});
+svg+='</g>';
+const UP=new Set('anoe asin ajer cusch josephE jean eunuque babylone jeremie rachel jonas grecs'.split(' '));
+N.forEach(n=>{
+  const x=X(n.x),y=Y(n.r);
+  const sh=n.k=='a'?`<path class="sh" d="M${x} ${y-11}l11 11-11 11-11-11z"/>`:n.k=='n'?`<rect class="sh" x="${x-8}" y="${y-8}" width="16" height="16" rx="3"/>`:`<circle class="sh" cx="${x}" cy="${y}" r="8"/>`;
+  svg+=`<g class="n r${n.r} k-${n.k}" data-n="${n.id}" tabindex="0" role="button" aria-label="${n.n}"><circle class="ring" cx="${x}" cy="${y}" r="10"/>${sh}<text x="${x}" y="${UP.has(n.id)?y-17:y+27}">${n.n}</text></g>`;
+});
+svg+='</svg>';
+const stage=document.getElementById('stage');stage.innerHTML=svg;
+const S=stage.querySelector('svg');
+const eEls=[...stage.querySelectorAll('.e')],lEls=[...stage.querySelectorAll('.el')],nEls={};
+stage.querySelectorAll('.n').forEach(g=>nEls[g.dataset.n]=g);
+const $=q=>document.getElementById(q);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// filters
+const on={s:1,m:1,a:1,c:1,f:1};
+$('filters').innerHTML=Object.keys(T).map(k=>`<button class="chip" data-t="${k}" aria-pressed="true"><i style="background:var(--${k})"></i>${T[k]}</button>`).join('')+`<div class="zoom"><button id="zo" aria-label="Dézoomer">−</button><button id="zi" aria-label="Zoomer">+</button></div>`;
+$('filters').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=b.dataset.t;on[k]=!on[k];b.setAttribute('aria-pressed',!!on[k]);render(false)});
+let z=1;
+function fit(){z=Math.max(.72,Math.min(1.2,stage.clientWidth/W));size()}
+function size(){S.setAttribute('width',W*z);S.setAttribute('height',H*z)}
+$('zi').onclick=()=>{z=Math.min(1.6,z*1.15);size()};
+$('zo').onclick=()=>{z=Math.max(.45,z/1.15);size()};
+
+// state
+let mode='step',step=0,focus=null,timer=null;
+const dots=$('dots');
+dots.innerHTML=STEPS.map((s,i)=>`<button data-s="${i}" aria-label="Étape ${i+1} : ${s.h}">${i+1}</button>`).join('');
+dots.onclick=ev=>{const b=ev.target.closest('button');if(b){stop();go(+b.dataset.s)}};
+
+function visible(){
+  let V,Ed=[];
+  if(mode=='all'){V=null;E.forEach((e,i)=>{if(on[e.t])Ed.push(i)})}
+  else if(mode=='step'){V=STEPS[step].ids;E.forEach((e,i)=>{if(on[e.t]&&V.has(e.a)&&V.has(e.b))Ed.push(i)})}
+  else{V=new Set([focus]);E.forEach((e,i)=>{if(on[e.t]&&(e.a==focus||e.b==focus)){Ed.push(i);V.add(e.a);V.add(e.b)}})}
+  return{V,Ed};
+}
+function render(scroll=true){
+  const {V,Ed}=visible(),es=new Set(Ed);
+  S.classList.toggle('foc',mode!='all');
+  eEls.forEach((el,i)=>{el.classList.toggle('on',es.has(i));el.classList.toggle('off',!on[E[i].t])});
+  const showL=mode!='all'&&Ed.length<=24;
+  lEls.forEach(el=>el.classList.toggle('on',showL&&es.has(+el.dataset.l)));
+  for(const id in nEls){const g=nEls[id];g.classList.toggle('on',!V||V.has(id));g.classList.toggle('sel',id==focus&&mode=='node')}
+  [...dots.children].forEach((b,i)=>b.classList.toggle('on',mode=='step'&&i==step));
+  // retrigger pulse
+  if(V&&!RM)for(const id of V){const r=nEls[id].querySelector('.ring');r.style.animation='none';r.getBBox();r.style.animation=''}
+  if(scroll&&V)centerOn([...V]);
+  panel(Ed);
+}
+function centerOn(ids){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  ids.forEach(id=>{const n=byId[id];x0=Math.min(x0,X(n.x));x1=Math.max(x1,X(n.x));y0=Math.min(y0,Y(n.r));y1=Math.max(y1,Y(n.r))});
+  stage.scrollTo({left:((x0+x1)/2)*z-stage.clientWidth/2,top:((y0+y1)/2)*z-stage.clientHeight/2,behavior:RM?'auto':'smooth'});
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function linkList(Ed,self){
+  const g={};Ed.forEach(i=>{(g[E[i].t]=g[E[i].t]||[]).push(i)});
+  return Object.keys(T).filter(k=>g[k]).map(k=>`<h3>${T[k]} (${g[k].length})</h3><ul class="links">`+g[k].map(i=>{
+    const e=E[i],o=self?(e.a==self?e.b:e.a):null;
+    const who=self?byId[o].n:byId[e.a].n+' — '+byId[e.b].n;
+    return `<li data-go="${self?o:''}"><i style="background:var(--${k})"></i><div><b>${esc(who)}</b> : ${esc(e.l)}${e.ref?` <span>· ${esc(e.ref)}</span>`:''}</div></li>`}).join('')+'</ul>').join('');
+}
+function panel(Ed){
+  const c=$('card');
+  if(mode=='step'){const s=STEPS[step];c.className='card';
+    c.innerHTML=`<p class="kick">Étape ${step+1} sur ${STEPS.length}</p><h2>${esc(s.h)}</h2><p>${esc(s.t)}</p>${linkList(Ed)}`}
+  else if(mode=='node'){const n=byId[focus];c.className='card nd';
+    c.innerHTML=`<p class="kick">${n.k=='a'?'Alliance':n.k=='n'?'Peuple ou lieu':'Personnage'} · ${esc(ROWS[n.r])}</p><h2>${esc(n.n)}</h2><p>${esc(n.t)}</p><p class="ref">${esc(n.ref)}</p>${linkList(Ed,focus)}<p><button id="back">Revenir au récit</button></p>`;
+    $('back').onclick=()=>go(step)}
+  else{c.className='card';c.innerHTML=`<p class="kick">Vue d’ensemble</p><h2>${N.length} personnages et peuples, ${Ed.length} liens</h2><p>Touchez un nom pour isoler ses connexions, ou filtrez les types de liens au-dessus de la carte.</p>`+Object.keys(T).map(k=>`<p><i style="display:inline-block;width:12px;height:12px;border-radius:6px;background:var(--${k});margin-right:8px"></i>${T[k]} : ${E.filter(e=>e.t==k).length}</p>`).join('')}
+}
+$('card').addEventListener('click',ev=>{const li=ev.target.closest('li[data-go]');if(li&&li.dataset.go){stop();pick(li.dataset.go)}});
+function go(s){mode='step';step=Math.max(0,Math.min(STEPS.length-1,s));focus=null;render()}
+function pick(id){mode='node';focus=id;render()}
+stage.addEventListener('click',ev=>{const g=ev.target.closest('.n');if(g){stop();pick(g.dataset.n)}});
+stage.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key=='Enter'||ev.key==' ')){ev.preventDefault();stop();pick(g.dataset.n)}});
+const play=$('play');
+function tick(){if(step>=STEPS.length-1){stop();return}go(step+1);timer=setTimeout(tick,9000)}
+function start(){if(mode!='step'||step>=STEPS.length-1)go(0);play.textContent='❚❚ Pause';clearTimeout(timer);timer=setTimeout(tick,9000)}
+function stop(){clearTimeout(timer);timer=null;play.textContent='▶ Lecture'}
+play.onclick=()=>timer?stop():start();
+$('prev').onclick=()=>{stop();go(mode=='step'?step-1:step)};
+$('next').onclick=()=>{stop();go(mode=='step'?step+1:step)};
+$('all').onclick=()=>{stop();mode='all';focus=null;render(false)};
+document.addEventListener('keydown',ev=>{if(ev.target.closest('button,.n'))return;if(ev.key=='ArrowRight'){stop();go(step+1)}else if(ev.key=='ArrowLeft'){stop();go(step-1)}});
+fit();addEventListener('resize',fit);
+go(0);
+if(!RM)start();
+}
+</script>
+</body>
+</html>

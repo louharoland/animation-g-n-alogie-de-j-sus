@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le tabernacle de Moïse</title>
+<meta name="claude:search" content="Plan interactif et animé du tabernacle de Moïse, à l'échelle en coudées, au milieu du camp des douze tribus d'Israël. On clique sur chaque objet (porte, autel d'airain, cuve, chandelier, table des pains, autel des parfums, voile, arche de l'alliance, grand-prêtre, nuée) pour voir son illustration, ses dimensions, ses matériaux, son rôle et son sens dans le Nouveau Testament. Trois visites guidées animées : le chemin de l'adorateur vers la présence de Dieu, le Jour des Expiations (Lévitique 16) et le camp d'Israël (Nombres 2). Sanctuaire du désert, tente d'assignation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131117);--panel:light-dark(#f6f1e6,#1c1820);--ink:light-dark(#1f1a16,#eee8e0);--mut:light-dark(#685e52,#ada395);--line:light-dark(#dccfb8,#3a332c);
+--red:light-dark(#9e1430,#e5506b);--redbg:light-dark(#7d0f24,#4a0a17);
+--sand:light-dark(#e8d4a6,#2b251f);--dune:light-dark(#dec68f,#332b23);--court:light-dark(#f2e5c4,#3a3229);
+--linen:light-dark(#fffdf6,#e9e2d2);--gold:#d4a419;--goldD:#9a7410;--bronze:#a8632a;--bronzeD:#6e3f17;--silver:#c3c7cf;
+--blue:#1f3f99;--purple:#6c2a74;--crimson:#b3152f;--floor:light-dark(#f7efd9,#4a4033);--hoh:light-dark(#fff3c4,#5a4a24);
+--cloud:light-dark(rgba(255,255,255,.72),rgba(255,128,32,.42));--tent:light-dark(#b89462,#6d5a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--redbg);color:#fff;padding:14px 20px}
+header div{max-width:1600px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}
+h1{font:700 clamp(24px,3.4vw,40px)/1.05 Cinzel,Georgia,serif;margin:0}
+header p{margin:0;opacity:.9;font-size:15px;max-width:66ch}
+main{max-width:1600px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.left{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#map{position:relative;height:calc(100vh - 146px);min-height:420px;background:var(--sand)}
+#w{width:100%;height:100%;display:block;touch-action:none}
+aside>*{flex-shrink:0}
+aside{padding:14px 18px 22px;display:flex;flex-direction:column;gap:12px;height:calc(100vh - 82px);min-height:520px;overflow:auto;background:var(--panel)}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,[data-o]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2{font:700 15px "Source Sans 3",sans-serif;margin:4px 0 0;color:var(--mut)}
+.tours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tours button{min-height:54px;line-height:1.15;font-size:14px;padding:4px 8px}
+.ctrl{display:flex;gap:8px;align-items:center}
+#play{background:var(--red);border-color:var(--red);color:#fff;min-width:112px}
+#stepn{font-size:14px;color:var(--mut);margin-left:auto}
+.step{background:var(--bg);border-left:4px solid var(--red);border-radius:4px 10px 10px 4px;padding:12px 14px}
+.step h3{font:700 21px/1.15 Cinzel,Georgia,serif;margin:0 0 6px}
+.step p{margin:0}
+.step .ref,.card .ref{font-size:14px;color:var(--blue);font-weight:600;margin-top:6px}
+:root[data-theme=dark] .ref{color:#8fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ref{color:#8fb0ff}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;font-size:14px;padding:0 11px;border-radius:19px}
+.chips button.on{background:var(--gold);border-color:var(--gold);color:#1f1a16}
+.card{background:var(--bg);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.card .ill{display:block;width:100%;height:auto;background:light-dark(#f3e8cf,#26211c)}
+.card .bd{padding:12px 16px 16px}
+.card h3{font:700 26px/1.1 Cinzel,Georgia,serif;margin:0 0 8px}
+.card dl{margin:0;display:grid;gap:8px}
+.card dt{font-size:13px;font-weight:700;color:var(--mut)}
+.card dd{margin:0}
+.card dd.nt{border-left:3px solid var(--gold);padding-left:10px}
+.bars{display:grid;gap:4px;margin-top:4px}
+.bars div{display:grid;grid-template-columns:86px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--tent)}
+.bars span{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mut);margin:auto 0 0}
+/* world */
+.lb{font:600 calc(var(--k,1)*14px) "Source Sans 3",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--sand);stroke-width:calc(var(--k,1)*3.5px);stroke-linejoin:round;pointer-events:none}
+.lb.big{font:700 calc(var(--k,1)*17px) Cinzel,Georgia,serif}
+.lb.rg{fill:var(--mut);font-style:italic;stroke:var(--floor)}
+[data-o]{cursor:pointer}
+[data-o]:hover>.hit,[data-o].sel>.hit{stroke:var(--red);stroke-width:calc(var(--k,1)*2.5px);stroke-dasharray:calc(var(--k,1)*5px) calc(var(--k,1)*4px)}
+.hit{fill:transparent;stroke:none}
+.roof{display:none}[data-roof] .roof{display:inline}[data-roof] .inner{opacity:.0}
+.fl{animation:fl .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes fl{to{transform:scale(.82,1.12);opacity:.85}}
+.cl{animation:cl 9s ease-in-out infinite alternate}
+@keyframes cl{to{transform:translate(18px,-10px)}}
+.sm{animation:sm 3.5s linear infinite;opacity:0}
+@keyframes sm{0%{opacity:0;transform:translateY(4px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-26px)}}
+.goat,.fx-smoke,.fx-blood{display:none}
+[data-fx~=goats] .goat{display:inline}[data-fx~=scape] #g2{display:inline}
+[data-fx~=smoke] .fx-smoke{display:inline}[data-fx~=blood] .fx-blood{display:inline}
+.fx-blood circle{animation:bl .6s both}
+@keyframes bl{from{opacity:0;r:0}}
+.vh{transition:transform 1.6s ease-in;transform-box:fill-box}
+#vN{transform-origin:center top}#vS{transform-origin:center bottom}
+[data-fx~=torn] #vN,[data-fx~=torn] #vS{transform:scaleY(.12)}
+#walker{display:none}[data-walk] #walker{display:inline}
+#walker .robe{fill:var(--blue)}[data-hp] #walker .robe{fill:#fffdf6;stroke:#8a7f6a}
+.sm2{animation:sm2 4s ease-in-out infinite alternate}
+@keyframes sm2{to{transform:scale(1.15);opacity:.55}}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}.left{border-right:0}#map{height:58vh;min-height:340px}aside{height:auto;min-height:0}}
+@media(prefers-reduced-motion:reduce){.fl,.cl,.sm,.sm2,.fx-blood circle{animation:none!important}.sm{opacity:.5}.vh{transition:none}}
+</style>
+</head>
+<body>
+<header><div><h1>Le tabernacle de Moïse</h1><p>« Ils me feront un sanctuaire, et j’habiterai au milieu d’eux » (Exode 25:8). Plan à l’échelle, en coudées (1 coudée ≈ 45 cm).</p></div></header>
+<main>
+<div class="left">
+<div class="tb">
+<button id="vCamp">Vue du camp</button>
+<button id="vCourt">Vue du parvis</button>
+<button id="vTent">La tente</button>
+<button id="roofB" aria-pressed="false">Couvertures</button>
+<button id="zIn" aria-label="Zoomer">+</button><button id="zOut" aria-label="Dézoomer">−</button>
+</div>
+<div id="map"><svg id="w" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Plan du tabernacle"></svg></div>
+</div>
+<aside>
+<h2>Visites guidées</h2>
+<div class="tours" id="tours"></div>
+<div class="ctrl"><button id="play">▶ Lecture</button><button id="prev" aria-label="Étape précédente">◀</button><button id="next" aria-label="Étape suivante">▶▶</button><span id="stepn"></span></div>
+<div class="step" id="step"></div>
+<h2>Les objets</h2>
+<div class="chips" id="chips"></div>
+<div class="card" id="card"></div>
+<p class="note">Le texte biblique donne la plupart des dimensions, mais pas toutes (la cuve, le chandelier) : ces objets sont dessinés à une taille plausible. Le nord est en haut, l’entrée à l’est, à droite. Citations : Bible Louis Segond.</p>
+</aside>
+</main>
+<script>
+{
+const $=q=>document.getElementById(q);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const svg=$('w');
+
+/* ---------- illustrations (vue de face) ---------- */
+const flame=(cx,by,s=1)=>`<path class="fl" fill="#f28c28" d="M${cx-6*s} ${by}C${cx-7*s} ${by-10*s} ${cx-1} ${by-13*s} ${cx} ${by-22*s}C${cx+2} ${by-13*s} ${cx+7*s} ${by-10*s} ${cx+6*s} ${by}Z"/><path class="fl" fill="#ffd34d" d="M${cx-3*s} ${by}C${cx-3*s} ${by-6*s} ${cx} ${by-8*s} ${cx} ${by-13*s}C${cx+1} ${by-8*s} ${cx+3*s} ${by-6*s} ${cx+3*s} ${by}Z"/>`;
+const ground='<rect x="0" y="134" width="240" height="26" fill="var(--dune)"/>';
+const pillar=(x,cap='var(--silver)',base='var(--bronze)',col='#b98d4e')=>`<rect x="${x-4}" y="22" width="8" height="110" fill="${col}"/><rect x="${x-6}" y="18" width="12" height="6" fill="${cap}"/><rect x="${x-7}" y="128" width="14" height="7" fill="${base}"/>`;
+const bands=(x,y,w,h)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--linen)"/>`;const c=['var(--blue)','var(--purple)','var(--crimson)'];for(let i=0;i<w;i+=12)s+=`<rect x="${x+i}" y="${y}" width="9" height="${h}" fill="${c[(i/12)%3]}"/>`;return s};
+const ILL={
+camp:()=>{let s=ground.replace('134','0').replace('26','160');[[120,22],[218,80],[120,138],[22,80]].forEach(p=>{for(let i=-2;i<=2;i++)s+=`<path d="M${p[0]+i*9-4} ${p[1]+4}l4-8 4 8z" fill="var(--tent)"/>`});return s+`<rect x="98" y="66" width="44" height="28" fill="var(--court)" stroke="var(--linen)" stroke-width="2"/><rect x="104" y="76" width="16" height="8" fill="var(--gold)"/><ellipse class="cl" cx="110" cy="62" rx="20" ry="9" fill="var(--cloud)"/>`},
+parvis:()=>{let s=ground+`<rect x="0" y="52" width="240" height="78" fill="var(--linen)"/>`;for(let x=6;x<240;x+=26)s+=`<rect x="${x-3}" y="48" width="6" height="86" fill="#b98d4e"/><rect x="${x-5}" y="44" width="10" height="5" fill="var(--silver)"/><rect x="${x-5}" y="130" width="10" height="6" fill="var(--bronze)"/>`;return s+`<path d="M0 60H240" stroke="var(--silver)" stroke-width="2"/>`},
+porte:()=>ground+bands(30,26,180,104)+[34,91,149,206].map(x=>pillar(x)).join(''),
+autel:()=>{let s=ground+`<rect x="62" y="58" width="116" height="76" fill="var(--bronze)"/><path d="M62 58v-14l12 14zM178 58v-14l-12 14z" fill="var(--bronze)"/><rect x="62" y="92" width="116" height="16" fill="var(--bronzeD)"/>`;for(let x=66;x<178;x+=8)s+=`<path d="M${x} 92l6 16" stroke="var(--bronze)" stroke-width="2"/>`;return s+`<rect x="24" y="96" width="192" height="6" rx="3" fill="#7b5a3a"/>`+flame(96,58,1.3)+flame(120,58,1.7)+flame(144,58,1.3)},
+cuve:()=>ground+`<path d="M98 134 L108 100 H132 L142 134Z" fill="var(--bronze)"/><path d="M56 66 Q120 128 184 66Z" fill="var(--bronze)"/><ellipse cx="120" cy="66" rx="64" ry="11" fill="#c27b3c"/><ellipse cx="120" cy="66" rx="56" ry="7.5" fill="#6fb3d6"/><path d="M84 64q20 4 40 0" stroke="#d9f0fb" stroke-width="2" fill="none"/>`,
+tente:()=>{let s=ground;const L=[['#5a6470',0],['#a32a2a',7],['#4d4038',14],['var(--blue)',21]];L.forEach(([c,o])=>{const d=24-o;s+=`<path d="M${46+o} 134V${40+o}H${194-o}V134" fill="${c}"/>`});s+=`<rect x="74" y="64" width="92" height="70" fill="var(--gold)"/>`;for(let x=78;x<166;x+=10)s+=`<path d="M${x} 64v70" stroke="var(--goldD)" stroke-width="1"/>`;return s+`<text x="120" y="56" text-anchor="middle" font-size="9" fill="#fff" font-family="sans-serif">lin brodé</text><text x="120" y="47" text-anchor="middle" font-size="8" fill="#ddd" font-family="sans-serif">poils de chèvre · béliers · dauphins</text>`},
+entree:()=>ground+bands(24,26,192,104)+[28,74,120,166,212].map(x=>pillar(x,'var(--gold)','var(--bronze)','var(--gold)')).join(''),
+chandelier:()=>{let s=ground+`<path d="M98 134h44l-8-10h-28z" fill="var(--gold)"/><path d="M120 124V46" stroke="var(--gold)" stroke-width="6"/>`;[26,50,74].forEach(r=>{s+=`<path d="M${120-r} 46A${r} ${r*.9} 0 0 0 ${120+r} 46" stroke="var(--gold)" stroke-width="5" fill="none"/>`;[120-r,120+r].forEach(x=>s+=`<circle cx="${x}" cy="58" r="3.5" fill="var(--goldD)"/><path d="M${x-6} 46h12l-3 6h-6z" fill="var(--gold)"/>`+flame(x,45,.8))});return s+`<path d="M114 46h12l-3 6h-6z" fill="var(--gold)"/>${flame(120,45,.8)}<circle cx="120" cy="80" r="3.5" fill="var(--goldD)"/><circle cx="120" cy="104" r="3.5" fill="var(--goldD)"/>`},
+table:()=>{let s=ground+`<rect x="58" y="84" width="7" height="50" fill="var(--gold)"/><rect x="175" y="84" width="7" height="50" fill="var(--gold)"/><rect x="58" y="104" width="124" height="5" fill="var(--goldD)"/><rect x="30" y="94" width="180" height="5" rx="2.5" fill="#8e6b2c"/><rect x="50" y="76" width="140" height="9" fill="var(--gold)"/><rect x="50" y="70" width="140" height="6" fill="none" stroke="var(--gold)" stroke-width="2"/>`;[90,150].forEach(x=>{for(let i=0;i<6;i++)s+=`<ellipse cx="${x}" cy="${70-i*7}" rx="24" ry="4.5" fill="#d9a35a" stroke="#9c6a2c"/>`;s+=`<path d="M${x-5} 24h10l-2 6h-6z" fill="var(--gold)"/>`});return s},
+parfums:()=>ground+`<rect x="96" y="58" width="48" height="76" fill="var(--gold)"/><rect x="92" y="58" width="56" height="7" fill="var(--goldD)"/><path d="M92 58v-9l7 9zM148 58v-9l-7 9z" fill="var(--gold)"/><rect x="70" y="96" width="100" height="5" rx="2.5" fill="#8e6b2c"/>`+[0,1.2,2.4].map(d=>`<path class="sm" style="animation-delay:${d}s" d="M120 54c-10-8 10-16 0-24s10-16 0-24" stroke="#c9c4bb" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')+'<ellipse cx="120" cy="56" rx="10" ry="3" fill="#e05a1e"/>',
+voile:()=>{let s=ground+bands(30,22,180,110);[70,120,170].forEach(c=>s+=`<path d="M${c} 82q-20-28-34-10q16 2 34 24q18-22 34-24q-14-18-34 10z" fill="var(--gold)" opacity=".9"/><circle cx="${c}" cy="70" r="5" fill="var(--gold)"/>`);return s+[34,89,151,206].map(x=>pillar(x,'var(--gold)','var(--silver)','var(--gold)')).join('')},
+arche:()=>ground+`<ellipse class="sm2" cx="120" cy="44" rx="46" ry="26" fill="#fff2b0" opacity=".35"/><rect x="26" y="108" width="188" height="6" rx="3" fill="#8e6b2c"/><rect x="60" y="88" width="120" height="46" fill="var(--gold)"/><rect x="60" y="88" width="120" height="46" fill="none" stroke="var(--goldD)" stroke-width="2"/><rect x="56" y="80" width="128" height="9" fill="var(--gold)"/><path d="M74 80q2-18 12-24h10q4 12 2 24z" fill="var(--gold)"/><path d="M166 80q-2-18-12-24h-10q-4 12-2 24z" fill="var(--gold)"/><circle cx="90" cy="50" r="7" fill="var(--gold)"/><circle cx="150" cy="50" r="7" fill="var(--gold)"/><path d="M84 58Q86 20 118 30M156 58Q154 20 122 30" stroke="var(--gold)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M84 66Q96 40 116 36M156 66Q144 40 124 36" stroke="var(--goldD)" stroke-width="3" fill="none"/>`,
+pretre:()=>{let s=ground+`<path d="M96 62h48l14 72H82z" fill="var(--blue)"/>`;for(let x=86,i=0;x<156;x+=7,i++)s+=`<circle cx="${x}" cy="131" r="3" fill="${i%2?'var(--gold)':'var(--crimson)'}"/>`;s+=`<path d="M80 66l16-4v26l-12 6z" fill="var(--linen)"/><path d="M160 66l-16-4v26l12 6z" fill="var(--linen)"/><rect x="98" y="64" width="44" height="46" fill="var(--gold)"/><rect x="98" y="100" width="44" height="6" fill="var(--crimson)"/>`;const st=['#c0392b','#e6b84d','#2e8b57','#1f6fb2','#4a2a7a','#e8e8e8','#d4692b','#5a8f3c','#8b3f8f','#3fb0c9','#6b4226','#2f4f2f'];st.forEach((c,i)=>s+=`<rect x="${106+(i%3)*10}" y="${68+Math.floor(i/3)*9}" width="8" height="7" rx="1.5" fill="${c}" stroke="#7a5a10" stroke-width=".8"/>`);return s+`<circle cx="120" cy="48" r="12" fill="#c99a72"/><path d="M106 44q14-18 28 0v-6q-14-12-28 0z" fill="var(--linen)"/><rect x="113" y="38" width="14" height="4" fill="var(--gold)"/>`},
+nuee:()=>`<rect width="240" height="160" fill="var(--dune)"/><rect x="70" y="104" width="100" height="34" fill="#4d4038"/><path d="M70 104l50-12 50 12z" fill="#5a6470"/><path d="M104 104c0-30 6-50 16-70 10 20 16 40 16 70z" fill="#f28c28" opacity=".5"/>`+[[90,46,34],[130,40,40],[160,54,28],[110,26,30],[70,58,24]].map((c,i)=>`<ellipse class="cl" style="animation-delay:${-i*2}s" cx="${c[0]}" cy="${c[1]}" rx="${c[2]}" ry="${c[2]*.6}" fill="var(--cloud)"/>`).join('')
+};
+
+/* ---------- données des objets ---------- */
+const O={
+camp:{n:'Le camp d’Israël',r:[-660,-540,2320,1580],dim:'12 tribus, 603 550 hommes de vingt ans et plus',role:'Chaque tribu campe près de sa bannière, à distance, autour de la tente : Juda à l’est, Ruben au sud, Éphraïm à l’ouest, Dan au nord. Les Lévites forment un cercle intérieur ; Moïse, Aaron et ses fils gardent l’entrée, à l’est.',nt:'Dieu au centre de son peuple : « Voici le tabernacle de Dieu avec les hommes ! » (Ap 21:3).',ref:'Nb 2 ; 3:21-38'},
+parvis:{n:'Le parvis',r:[-60,-70,1120,640],dim:'100 × 50 coudées (environ 45 × 22,5 m) ; tentures hautes de 5 coudées (2,25 m)',mat:'Tentures de fin lin retors ; 60 colonnes sur bases d’airain ; crochets et tringles d’argent',role:'La cour sacrée qui entoure la tente. Les Israélites y apportaient leurs offrandes ; la clôture blanche sépare le camp de la sainteté de Dieu.',nt:'« Vous qui étiez jadis éloignés, vous avez été rapprochés par le sang de Christ » (Ep 2:13).',ref:'Ex 27:9-19 ; 38:9-20'},
+porte:{n:'La porte',r:[880,110,250,280],dim:'20 coudées de large (9 m), 5 de haut ; seule entrée, à l’est',mat:'Rideau de bleu, pourpre, cramoisi et fin lin retors, brodé ; 4 colonnes',role:'Une seule porte, ouverte à tout Israélite qui venait offrir un sacrifice.',nt:'« Je suis la porte. Si quelqu’un entre par moi, il sera sauvé » (Jn 10:9).',ref:'Ex 27:16 ; 38:18'},
+autel:{n:'L’autel d’airain',r:[680,180,140,140],dim:'5 × 5 coudées, 3 de haut (2,25 × 2,25 × 1,35 m)',mat:'Bois d’acacia couvert d’airain (bronze) ; quatre cornes, une grille, des barres pour le porter',role:'Le premier objet rencontré : on y offrait les holocaustes et les sacrifices pour le péché. Le feu ne devait jamais s’éteindre (Lv 6:13).',nt:'« Voici l’Agneau de Dieu, qui ôte le péché du monde » (Jn 1:29) ; Christ « offert une fois pour toutes » (Hé 10:10).',ref:'Ex 27:1-8 ; Lv 1–7'},
+cuve:{n:'La cuve d’airain',r:[540,180,170,140],dim:'Dimensions non précisées par le texte',mat:'Airain fait avec les miroirs des femmes qui servaient à l’entrée de la tente (Ex 38:8)',role:'Les prêtres s’y lavaient les mains et les pieds avant d’entrer dans la tente ou de s’approcher de l’autel, « afin qu’ils ne meurent point ».',nt:'« Le baptême de la régénération » (Tt 3:5) ; Jésus lave les pieds de ses disciples (Jn 13:10).',ref:'Ex 30:17-21 ; 38:8'},
+tente:{n:'La tente et ses couvertures',r:[170,150,370,200],dim:'30 × 10 coudées, 10 de haut (13,5 × 4,5 × 4,5 m) : lieu saint de 20 coudées, saint des saints de 10',mat:'48 planches d’acacia couvertes d’or sur 96 bases d’argent ; 4 couvertures, de l’intérieur vers l’extérieur : tapis de fin lin brodés de chérubins, tapis de poils de chèvre, peaux de béliers teintes en rouge, peaux de dauphins',role:'La demeure de Dieu au milieu de son peuple. Démontable, elle accompagnait Israël dans le désert. Le bouton « Couvertures » les montre sur le plan.',nt:'« La Parole a été faite chair, et elle a habité parmi nous » — littéralement « a dressé sa tente » (Jn 1:14).',ref:'Ex 25:8-9 ; 26 ; 36:8-38'},
+entree:{n:'L’entrée du lieu saint',r:[400,160,220,180],dim:'10 coudées de large',mat:'Rideau de bleu, pourpre, cramoisi et fin lin ; 5 colonnes d’acacia couvertes d’or sur bases d’airain',role:'Seuls les prêtres franchissaient ce rideau, chaque jour, pour servir dans le lieu saint.',nt:'« Vous êtes une race élue, un sacerdoce royal » (1 P 2:9).',ref:'Ex 26:36-37'},
+chandelier:{n:'Le chandelier d’or',r:[250,175,300,160],dim:'Dimensions non précisées ; un talent d’or pur (environ 34 kg)',mat:'Or pur battu d’une seule pièce ; 7 branches ornées de calices en forme de fleur d’amandier',role:'La seule lumière du lieu saint, du côté sud. Ses lampes, alimentées d’huile d’olive pure, brûlaient du soir au matin.',nt:'« Je suis la lumière du monde » (Jn 8:12) ; les sept chandeliers de l’Apocalypse (Ap 1:20).',ref:'Ex 25:31-40 ; Lv 24:1-4'},
+table:{n:'La table des pains',r:[250,165,300,160],dim:'2 × 1 coudées, 1,5 de haut (90 × 45 × 68 cm)',mat:'Acacia couvert d’or pur, avec une bordure et une couronne d’or',role:'Du côté nord : douze pains, un par tribu, en deux rangées de six, renouvelés chaque sabbat ; les prêtres mangeaient les anciens dans le lieu saint.',nt:'« Je suis le pain de vie » (Jn 6:35).',ref:'Ex 25:23-30 ; Lv 24:5-9'},
+parfums:{n:'L’autel des parfums',r:[170,170,300,160],dim:'1 × 1 coudée, 2 de haut (45 × 45 × 90 cm)',mat:'Acacia couvert d’or pur ; quatre cornes et une couronne d’or',role:'Placé devant le voile. Matin et soir on y brûlait le parfum sacré (stacté, ongle odorant, galbanum, encens pur). Une fois l’an, ses cornes recevaient le sang de l’expiation.',nt:'« Que ma prière soit devant ta face comme l’encens » (Ps 141:2) ; Christ « toujours vivant pour intercéder » (Hé 7:25).',ref:'Ex 30:1-10 ; 30:34-38'},
+voile:{n:'Le voile',r:[150,170,300,160],dim:'10 × 10 coudées',mat:'Bleu, pourpre, cramoisi et fin lin retors, brodé de chérubins ; 4 colonnes d’acacia couvertes d’or sur bases d’argent',role:'Il sépare le lieu saint du saint des saints. Seul le grand-prêtre le franchit, une fois par an.',nt:'À la mort de Jésus, « le voile du temple se déchira en deux, depuis le haut jusqu’en bas » (Mt 27:51) ; « une route nouvelle et vivante au travers du voile » (Hé 10:19-20).',ref:'Ex 26:31-33 ; Lv 16:2'},
+arche:{n:'L’arche de l’alliance',r:[130,170,280,160],dim:'2,5 × 1,5 coudées, 1,5 de haut (1,13 × 0,68 × 0,68 m)',mat:'Acacia couvert d’or pur ; couvercle d’or pur, le propitiatoire, surmonté de deux chérubins aux ailes déployées',role:'Seul objet du saint des saints, une pièce cubique de 10 coudées. Elle contenait les tables de la Loi, un vase de manne et la verge d’Aaron qui avait fleuri (Hé 9:4). « C’est là que je me rencontrerai avec toi » (Ex 25:22).',nt:'Christ, « que Dieu a destiné à être, par son sang, victime propitiatoire » : le même mot que « propitiatoire » (Rm 3:25).',ref:'Ex 25:10-22 ; Hé 9:4-5'},
+pretre:{n:'Le grand-prêtre',r:[400,160,220,180],dim:'Aaron, puis ses descendants',mat:'Tunique de fin lin, robe bleue ourlée de grenades et de clochettes d’or, éphod, pectoral aux 12 pierres gravées des noms des tribus, urim et thummim, lame d’or « Sainteté à l’Éternel »',role:'Il porte les douze tribus « sur son cœur » devant Dieu. Le jour des Expiations, il quitte ses habits de gloire pour de simples vêtements de lin.',nt:'« Nous avons un grand souverain sacrificateur qui a traversé les cieux, Jésus, le Fils de Dieu » (Hé 4:14).',ref:'Ex 28 ; Lv 16:4'},
+nuee:{n:'La nuée et le feu',r:[80,60,360,330],dim:'Au-dessus de la tente',role:'Quand la tente fut dressée, la nuée la couvrit et la gloire de l’Éternel la remplit. Nuée le jour, feu la nuit : quand elle s’élevait, Israël partait ; quand elle s’arrêtait, le camp s’arrêtait.',nt:'« Nous avons contemplé sa gloire » (Jn 1:14).',ref:'Ex 40:34-38 ; Nb 9:15-23'}
+};
+const TR=[['Juda',74600,'E',1430,250,1],['Issacar',54400,'E',1430,30],['Zabulon',57400,'E',1430,470],['Ruben',46500,'S',500,860,1],['Siméon',59300,'S',760,860],['Gad',45650,'S',240,860],['Éphraïm',40500,'O',-430,250,1],['Manassé',32200,'O',-430,30],['Benjamin',35400,'O',-430,470],['Dan',62700,'N',500,-370,1],['Aser',41500,'N',240,-370],['Nephthali',53400,'N',760,-370]];
+
+/* ---------- monde ---------- */
+let w=`<defs><pattern id="tp" width="22" height="18" patternUnits="userSpaceOnUse"><path d="M3 15l8-12 8 12z" fill="var(--tent)"/><path d="M11 3v12" stroke="rgba(0,0,0,.25)"/></pattern></defs>
+<rect x="-3000" y="-3000" width="7000" height="7000" fill="var(--sand)"/>`;
+[[-300,-200,520,160],[1300,700,600,180],[200,1100,700,160],[-500,800,420,140],[1200,-500,520,150],[600,-700,600,150]].forEach(d=>w+=`<ellipse cx="${d[0]}" cy="${d[1]}" rx="${d[2]}" ry="${d[3]}" fill="var(--dune)"/>`);
+w+='<g data-o="camp">';
+TR.forEach(t=>{const s=Math.sqrt(t[1]/60000),cw=(t[2]=='E'||t[2]=='O'?170:220)*s,ch=(t[2]=='E'||t[2]=='O'?175:150)*s;
+  w+=`<rect class="hit" x="${t[3]-cw/2}" y="${t[4]-ch/2}" width="${cw}" height="${ch}"/><rect x="${t[3]-cw/2}" y="${t[4]-ch/2}" width="${cw}" height="${ch}" rx="14" fill="url(#tp)"/><text class="lb${t[5]?' big':''}" x="${t[3]}" y="${t[4]+ch/2+30}">${t[0]} · ${t[1].toLocaleString('fr-FR')}</text>`});
+[['Moïse, Aaron et ses fils',1150,250,90,150],['Kehath',500,610,240,60],['Guerschon',-150,250,60,240],['Merari',500,-110,240,60]].forEach(l=>w+=`<rect x="${l[1]-l[3]/2}" y="${l[2]-l[4]/2}" width="${l[3]}" height="${l[4]}" rx="10" fill="url(#tp)" opacity=".75"/><text class="lb" x="${l[1]}" y="${l[2]+l[4]/2+22}">${l[0]}</text>`);
+[['Camp de Juda · est',1430,-110],['Camp de Ruben · sud',500,1010],['Camp d’Éphraïm · ouest',-430,-110],['Camp de Dan · nord',500,-500]].forEach(l=>w+=`<text class="lb big" x="${l[1]}" y="${l[2]}">${l[0]}</text>`);
+w+='</g>';
+// parvis
+w+=`<g data-o="parvis"><rect class="hit" x="-8" y="-8" width="1016" height="516"/><rect x="0" y="0" width="1000" height="500" fill="var(--court)" stroke="var(--linen)" stroke-width="7"/></g>`;
+for(let x=0;x<=1000;x+=50){w+=`<circle cx="${x}" cy="0" r="4" fill="var(--bronze)"/><circle cx="${x}" cy="500" r="4" fill="var(--bronze)"/>`}
+for(let y=50;y<500;y+=50){w+=`<circle cx="0" cy="${y}" r="4" fill="var(--bronze)"/>`;if(y<150||y>350)w+=`<circle cx="1000" cy="${y}" r="4" fill="var(--bronze)"/>`}
+const stripe=(x1,y1,x2,y2,wd)=>['var(--linen)','var(--crimson)','var(--purple)','var(--blue)'].map((c,i)=>`<line x1="${x1+(i-1.5)*wd}" y1="${y1}" x2="${x2+(i-1.5)*wd}" y2="${y2}" stroke="${c}" stroke-width="${wd}"/>`).join('');
+w+=`<g data-o="porte"><rect class="hit" x="985" y="140" width="30" height="220"/>${stripe(1000,150,1000,350,2.6)}${[150,217,283,350].map(y=>`<circle cx="1000" cy="${y}" r="5" fill="var(--bronze)" stroke="var(--silver)" stroke-width="1.5"/>`).join('')}</g>`;
+// autel
+let grid='';for(let i=0;i<=50;i+=7)grid+=`<path d="M${725+i} 225v50M725 ${225+i}h50" stroke="var(--bronzeD)" stroke-width="1"/>`;
+w+=`<g data-o="autel"><rect class="hit" x="715" y="215" width="70" height="70"/><rect x="725" y="225" width="50" height="50" fill="var(--bronze)"/>${grid}${[[725,225],[769,225],[725,269],[769,269]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="6" height="6" fill="var(--bronzeD)"/>`).join('')}<circle class="fl" cx="750" cy="250" r="11" fill="#f28c28"/><circle class="fl" cx="750" cy="250" r="6" fill="#ffd34d"/><path d="M745 222v-8M755 222v-8M745 278v8M755 278v8" stroke="#7b5a3a" stroke-width="3"/></g>`;
+w+=`<g data-o="cuve"><rect class="hit" x="600" y="230" width="40" height="40"/><circle cx="620" cy="250" r="14" fill="var(--bronze)"/><circle cx="620" cy="250" r="10" fill="#6fb3d6"/></g>`;
+// tente
+w+=`<g data-o="tente"><rect class="hit" x="194" y="194" width="312" height="112"/></g>
+<rect x="200" y="200" width="300" height="100" fill="var(--floor)"/><rect x="200" y="200" width="100" height="100" fill="var(--hoh)"/>
+<path d="M500 200H200V300H500" fill="none" stroke="var(--gold)" stroke-width="5"/>`;
+w+=`<g data-o="entree"><rect class="hit" x="490" y="195" width="20" height="110"/>${stripe(500,200,500,300,2)}${[200,225,250,275,300].map(y=>`<circle cx="500" cy="${y}" r="3.2" fill="var(--gold)"/>`).join('')}</g>`;
+w+=`<g data-o="voile"><rect class="hit" x="292" y="198" width="16" height="104"/><g id="vN" class="vh">${stripe(300,200,300,250,2)}</g><g id="vS" class="vh">${stripe(300,250,300,300,2)}</g>${[205,235,265,295].map(y=>`<circle cx="300" cy="${y}" r="3" fill="var(--gold)"/>`).join('')}</g>`;
+w+=`<g class="inner">
+<g data-o="arche"><rect class="hit" x="230" y="236" width="40" height="28"/><rect x="238" y="243" width="24" height="14" fill="var(--gold)" stroke="var(--goldD)"/><path d="M241 246q9 4 18 0M241 254q9-4 18 0" stroke="var(--goldD)" stroke-width="1.5" fill="none"/><path d="M234 246h4M234 254h4M262 246h4M262 254h4" stroke="#8e6b2c" stroke-width="1.5"/></g>
+<g data-o="parfums"><rect class="hit" x="308" y="238" width="24" height="24"/><rect x="315" y="245" width="10" height="10" fill="var(--gold)" stroke="var(--goldD)"/><circle class="sm2" cx="320" cy="250" r="3" fill="#ffe2b0"/></g>
+<g data-o="table"><rect class="hit" x="384" y="210" width="32" height="24"/><rect x="390" y="217" width="20" height="10" fill="var(--gold)" stroke="var(--goldD)"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${392.5+i*3}" cy="220" r="1.4" fill="#d9a35a"/><circle cx="${392.5+i*3}" cy="224" r="1.4" fill="#d9a35a"/>`).join('')}</g>
+<g data-o="chandelier"><rect class="hit" x="384" y="268" width="32" height="22"/><path d="M388 278h24" stroke="var(--gold)" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${388+i*4}" cy="278" r="1.8" fill="var(--gold)"/><circle class="fl" cx="${388+i*4}" cy="275.5" r="1.4" fill="#ffb02e"/>`).join('')}</g>
+</g>`;
+w+=`<g class="roof" data-o="tente"><rect x="182" y="186" width="330" height="128" fill="#5a6470" transform="translate(6 6)"/><rect x="186" y="190" width="322" height="120" fill="#a32a2a" transform="translate(4 4)"/><rect x="190" y="194" width="314" height="112" fill="#4d4038" transform="translate(2 2)"/><rect x="194" y="196" width="306" height="108" fill="#5a6470"/><text class="lb" x="350" y="255" style="fill:#fff;stroke:#5a6470">Peaux de dauphins, de béliers, poils de chèvre, lin</text></g>`;
+// étiquettes
+w+=`<g class="inner">
+<text class="lb rg" x="250" y="190" style="stroke:var(--court)">Saint des saints</text><text class="lb rg" x="400" y="190" style="stroke:var(--court)">Lieu saint</text>
+<text class="lb" x="250" y="282">Arche</text><text class="lb" x="320" y="236">Parfums</text><text class="lb" x="400" y="210">Table</text><text class="lb" x="400" y="304">Chandelier</text></g>
+<text class="lb" x="750" y="300">Autel d’airain</text><text class="lb" x="620" y="285">Cuve</text><text class="lb" x="1060" y="140">Porte</text><text class="lb rg" x="850" y="60" style="stroke:var(--court)">Parvis</text>
+<g transform="translate(940 -60)"><path d="M0 -24l7 18h-14z" fill="var(--ink)"/><text class="lb" x="0" y="8">N</text></g>`;
+// effets
+w+=`<g class="fx-smoke">${[0,1,2].map(i=>`<ellipse class="sm2" style="animation-delay:${-i}s" cx="${250+i*8}" cy="${248-i*4}" rx="${26-i*5}" ry="${20-i*4}" fill="#f1ece2" opacity=".8"/>`).join('')}</g>
+<g class="fx-blood">${[0,1,2,3,4,5,6].map(i=>`<circle style="animation-delay:${.3+i*.35}s" cx="${242+i*2.7}" cy="${262+(i%2)*3}" r="1" fill="#c3121f"/>`).join('')}</g>
+<g id="cloud" pointer-events="none">${[[250,250,62],[300,232,52],[205,232,44],[275,280,46],[225,272,40]].map((c,i)=>`<ellipse class="cl" style="animation-delay:${-i*1.7}s" cx="${c[0]}" cy="${c[1]-40}" rx="${c[2]}" ry="${c[2]*.62}" fill="var(--cloud)"/>`).join('')}</g>
+<g class="goat" id="g1" transform="translate(560 228)"><ellipse rx="7" ry="4" fill="#6b4b2b"/><circle cx="7" cy="-3" r="2.6" fill="#6b4b2b"/></g>
+<g class="goat" id="g2" transform="translate(560 272)"><ellipse rx="7" ry="4" fill="#3d2b1a"/><circle cx="7" cy="-3" r="2.6" fill="#3d2b1a"/></g>
+<g id="walker" transform="translate(1250 250)"><circle r="6" fill="var(--gold)" opacity=".35"/><circle class="robe" r="3.6"/><circle r="1.6" cy="-.4" fill="#c99a72"/></g>`;
+svg.innerHTML=w;
+svg.addEventListener('dblclick',e=>e.preventDefault());
+
+/* ---------- caméra ---------- */
+let vb=[...O.parvis.r];
+const setVB=v=>{vb=v;svg.setAttribute('viewBox',v.join(' '));const k=Math.max(v[2]/svg.clientWidth,v[3]/svg.clientHeight)||1;svg.style.setProperty('--k',k);const c=$('cloud');if(c)c.style.opacity=Math.max(0,Math.min(1,(k-1.25)/.6))};
+let camTok=0;
+function cam(t,d=1400){
+  const tok=++camTok,s=[...vb],t0=performance.now();
+  if(RM||d==0){setVB(t);return}
+  const e=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  (function f(now){if(tok!=camTok)return;const p=Math.min(1,(now-t0)/d),q=e(p);setVB(s.map((v,i)=>v+(t[i]-v)*q));if(p<1)requestAnimationFrame(f)})(t0);
+}
+addEventListener('resize',()=>setVB(vb));
+$('vCamp').onclick=()=>{stopTour();cam(O.camp.r,1800)};
+$('vCourt').onclick=()=>{stopTour();cam(O.parvis.r)};
+$('vTent').onclick=()=>{stopTour();cam(O.tente.r)};
+$('zIn').onclick=()=>{const[x,y,ww,h]=vb;cam([x+ww*.15,y+h*.15,ww*.7,h*.7],500)};
+$('zOut').onclick=()=>{const[x,y,ww,h]=vb;cam([x-ww*.2,y-h*.2,ww*1.4,h*1.4],500)};
+$('roofB').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!='true';e.currentTarget.setAttribute('aria-pressed',on);on?svg.setAttribute('data-roof',''):svg.removeAttribute('data-roof');if(on)show('tente',true)};
+// glisser pour déplacer
+let drag=null;
+svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,v:[...vb],m:0}});
+addEventListener('pointermove',e=>{if(!drag)return;const k=Math.max(vb[2]/svg.clientWidth,vb[3]/svg.clientHeight);const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.m=1;if(drag.m){camTok++;setVB([drag.v[0]-dx*k,drag.v[1]-dy*k,drag.v[2],drag.v[3]])}});
+addEventListener('pointerup',()=>{setTimeout(()=>drag=null,0)});
+svg.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.15:1/1.15,r=svg.getBoundingClientRect(),k=Math.max(vb[2]/r.width,vb[3]/r.height);const ox=vb[0]+(e.clientX-r.left-(r.width-vb[2]/k)/2)*k,oy=vb[1]+(e.clientY-r.top-(r.height-vb[3]/k)/2)*k;camTok++;setVB([ox-(ox-vb[0])*f,oy-(oy-vb[1])*f,vb[2]*f,vb[3]*f])},{passive:false});
+
+/* ---------- fiche objet ---------- */
+const chips=$('chips');
+chips.innerHTML=Object.keys(O).map(k=>`<button data-k="${k}">${O[k].n.replace(/^L[ae’'] ?|^Les /,'').replace(/^./,c=>c.toUpperCase())}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('button');if(b){stopTour();show(b.dataset.k,true)}};
+function show(k,move){
+  const o=O[k];
+  svg.querySelectorAll('.sel').forEach(g=>g.classList.remove('sel'));
+  svg.querySelectorAll(`[data-o="${k}"]`).forEach(g=>g.classList.add('sel'));
+  [...chips.children].forEach(b=>b.classList.toggle('on',b.dataset.k==k));
+  let extra='';
+  if(k=='camp'){const mx=74600;extra=`<dt>Hommes en âge de combattre (Nb 2)</dt><dd class="bars">${TR.map(t=>`<div>${t[0]}<i style="width:${t[1]/mx*100}%"></i><span>${t[1].toLocaleString('fr-FR')}</span></div>`).join('')}</dd>`}
+  $('card').innerHTML=`<svg class="ill" viewBox="0 0 240 160">${ILL[k]()}</svg><div class="bd"><h3>${o.n}</h3><dl>${o.dim?`<dt>Dimensions</dt><dd>${o.dim}</dd>`:''}${o.mat?`<dt>Matériaux</dt><dd>${o.mat}</dd>`:''}<dt>Rôle</dt><dd>${o.role}</dd>${extra}<dt>Dans le Nouveau Testament</dt><dd class="nt">${o.nt}</dd></dl><p class="ref">${o.ref}</p></div>`;
+  if(move)cam(o.r);
+}
+svg.addEventListener('click',e=>{if(drag&&drag.m)return;const g=e.target.closest('[data-o]');if(g){stopTour();show(g.dataset.o,true)}});
+
+/* ---------- marche ---------- */
+const walker=$('walker');let wp=[1250,250],walkTok=0;
+function move(el,from,pts,speed,cb){
+  const tok=++walkTok;const seq=[from,...pts];let i=0,t0=performance.now();
+  const set=p=>el.setAttribute('transform',`translate(${p[0]} ${p[1]})`);
+  if(RM||!pts.length){const l=pts.length?pts[pts.length-1]:from;set(l);cb&&cb(l);return}
+  (function f(now){if(tok!=walkTok)return;const a=seq[i],b=seq[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),dur=Math.max(250,d/speed*1000),p=Math.min(1,(now-t0)/dur);
+    const q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;set([a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]);
+    if(p>=1){i++;t0=now;if(i>=seq.length-1){cb&&cb(b);return}}requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- visites ---------- */
+const TOURS=[
+{n:'Le chemin vers la présence de Dieu',hp:0,s:[
+{h:'Au milieu du camp',o:'camp',w:[[1250,250]],fx:'walk',t:'Le tabernacle se dresse au centre des douze tribus. Un Israélite part du camp de Juda, à l’est, avec son offrande.',ref:'Nb 2:2-3'},
+{h:'Une seule porte',o:'porte',w:[[1060,250],[1012,250]],fx:'walk',t:'Une seule entrée, tournée vers le soleil levant. Ses couleurs — bleu, pourpre, cramoisi, blanc — se retrouveront sur le rideau de la tente et sur le voile.',ref:'Ex 27:16 ; Jn 10:9'},
+{h:'L’autel d’airain',o:'autel',w:[[880,250],[792,250]],fx:'walk',t:'Premier arrêt : le sacrifice. L’adorateur pose la main sur la tête de l’animal, « et il sera agréé de l’Éternel, pour lui servir d’expiation » (Lv 1:4).',ref:'Ex 27:1-8 ; Lv 1:3-9'},
+{h:'La cuve',o:'cuve',w:[[792,212],[660,212],[640,236]],fx:'walk',t:'Désormais seul un prêtre peut avancer. Il se lave les mains et les pieds dans la cuve d’airain avant d’entrer.',ref:'Ex 30:17-21'},
+{h:'Le seuil du lieu saint',o:'entree',w:[[580,250],[512,250]],fx:'walk',t:'Le prêtre franchit le rideau. À l’intérieur, plus de lumière du jour : tout est couvert d’or et éclairé par le chandelier.',ref:'Ex 26:36-37 ; Hé 9:6'},
+{h:'Le chandelier',o:'chandelier',w:[[470,250],[412,262]],fx:'walk',t:'Matin et soir, le prêtre entretient les sept lampes d’huile pure : « une lumière qui brûle continuellement ».',ref:'Lv 24:1-4 ; Jn 8:12'},
+{h:'La table des pains',o:'table',w:[[412,238]],fx:'walk',t:'Douze pains, un par tribu, sont présentés devant Dieu et renouvelés chaque sabbat.',ref:'Lv 24:5-9 ; Jn 6:35'},
+{h:'L’autel des parfums',o:'parfums',w:[[340,250]],fx:'walk',t:'Tout contre le voile, le parfum monte matin et soir. C’est ici que Zacharie officiait quand l’ange lui annonça la naissance de Jean-Baptiste (Lc 1:8-11).',ref:'Ex 30:7-8 ; Ap 8:3-4'},
+{h:'Le voile',o:'voile',w:[[318,250]],fx:'walk',t:'Le chemin s’arrête : derrière le voile brodé de chérubins, la présence de Dieu. Seul le grand-prêtre y entre, une fois par an, avec du sang.',ref:'Ex 26:33 ; Hé 9:7-8'},
+{h:'L’arche de l’alliance',o:'arche',w:[],fx:'walk',t:'Au cœur du saint des saints, l’arche et son propitiatoire, entre les chérubins : « C’est là que je me rencontrerai avec toi » (Ex 25:22).',ref:'Ex 25:10-22'},
+{h:'Le voile déchiré',o:'arche',r:[180,180,340,140],w:[[290,250],[262,250]],fx:'walk torn',t:'À la mort de Jésus, le voile du Temple se déchire « depuis le haut jusqu’en bas ». L’accès à la présence de Dieu est ouvert : « nous avons, au moyen du sang de Jésus, une libre entrée dans le sanctuaire ».',ref:'Mt 27:51 ; Hé 10:19-22'}]},
+{n:'Le Jour des Expiations',hp:1,s:[
+{h:'Une fois par an',o:'pretre',r:O.parvis.r,w:[[990,250]],fx:'walk',t:'Le dixième jour du septième mois, Aaron entre dans le parvis pour l’expiation de tout le peuple. C’est le seul jour où l’on franchit le voile.',ref:'Lv 16:29-34'},
+{h:'Le bain et le lin blanc',o:'cuve',w:[[880,212],[792,212],[660,212],[640,236]],fx:'walk',t:'Il se lave et revêt de simples vêtements de lin, sans or ni pierres précieuses.',ref:'Lv 16:4'},
+{h:'Le taureau pour lui-même',o:'autel',w:[[660,212],[750,212]],fx:'walk',t:'Le grand-prêtre offre d’abord un taureau pour son propre péché et celui de sa maison.',ref:'Lv 16:6,11'},
+{h:'Les deux boucs',o:'entree',r:[480,160,200,180],w:[[600,212],[580,250]],fx:'walk goats',t:'Deux boucs sont présentés à l’entrée de la tente. On tire au sort : l’un pour l’Éternel, l’autre pour Azazel.',ref:'Lv 16:7-10'},
+{h:'Le nuage d’encens',o:'arche',r:[190,190,170,120],w:[[512,250],[320,250],[272,250]],fx:'walk goats smoke',t:'Avec des charbons pris sur l’autel et deux poignées de parfum, il passe le voile. La nuée d’encens couvre le propitiatoire « afin qu’il ne meure point ».',ref:'Lv 16:12-13'},
+{h:'Le sang sur le propitiatoire',o:'arche',r:[190,200,130,100],w:[],fx:'walk goats smoke blood',t:'Il fait l’aspersion du sang avec son doigt sur le devant du propitiatoire, sept fois, puis fait de même avec le sang du bouc offert pour le peuple.',ref:'Lv 16:14-15'},
+{h:'Le bouc émissaire',o:'parvis',r:[300,-120,1500,740],w:[[320,250],[520,250]],fx:'walk scape',scape:1,t:'Le grand-prêtre pose les deux mains sur le bouc vivant, confesse sur lui toutes les fautes d’Israël, et un homme l’emmène dans le désert.',ref:'Lv 16:20-22'},
+{h:'Une fois pour toutes',o:'tente',w:[[512,250]],fx:'walk torn',t:'« Christ est entré une fois pour toutes dans le lieu très saint, non avec le sang des boucs et des veaux, mais avec son propre sang, ayant obtenu une rédemption éternelle. »',ref:'Hé 9:11-12, 24-26'}]},
+{n:'Le camp autour de la tente',hp:0,s:[
+{h:'Dieu au centre',o:'camp',w:[],fx:'',t:'Plus de 600 000 hommes, sans compter femmes, enfants et Lévites, campent en carré autour de la tente, chacun près de sa bannière, « vis-à-vis et tout autour ».',ref:'Nb 2:1-2, 32'},
+{h:'À l’est : Juda',o:'camp',r:[1180,-180,520,860],w:[],fx:'',t:'Juda, Issacar et Zabulon, 186 400 hommes, campent devant l’entrée. Ce sont eux qui partent les premiers.',ref:'Nb 2:3-9'},
+{h:'Au sud : Ruben',o:'camp',r:[60,700,900,360],w:[],fx:'',t:'Ruben, Siméon et Gad, 151 450 hommes, partent en deuxième position.',ref:'Nb 2:10-16'},
+{h:'À l’ouest : Éphraïm',o:'camp',r:[-680,-180,500,860],w:[],fx:'',t:'Éphraïm, Manassé et Benjamin — les descendants de Rachel — 108 100 hommes.',ref:'Nb 2:18-24'},
+{h:'Au nord : Dan',o:'camp',r:[60,-560,900,360],w:[],fx:'',t:'Dan, Aser et Nephthali, 157 600 hommes, ferment la marche.',ref:'Nb 2:25-31'},
+{h:'Les Lévites',o:'camp',r:[-260,-220,1560,940],w:[],fx:'',t:'Les Lévites forment un cercle intérieur : Guerschon à l’ouest, Kehath au sud, Merari au nord. Moïse, Aaron et ses fils gardent l’entrée, à l’est.',ref:'Nb 3:23-38'},
+{h:'La nuée et le feu',o:'nuee',w:[],fx:'',t:'Au-dessus de la tente, la nuée le jour, le feu la nuit. Quand elle s’élève, tout le camp se met en marche ; quand elle s’arrête, il s’arrête.',ref:'Ex 40:34-38 ; Nb 9:15-23'}]}
+];
+$('tours').innerHTML=TOURS.map((t,i)=>`<button data-t="${i}" aria-pressed="false">${t.n}</button>`).join('');
+let tour=0,st=0,timer=null,intro=0;
+$('tours').onclick=e=>{const b=e.target.closest('button');if(!b)return;tour=+b.dataset.t;st=0;resetActors();go(0);startTour()};
+function resetActors(){wp=TOURS[tour].s[0].w[0]||[1250,250];walker.setAttribute('transform',`translate(${wp[0]} ${wp[1]})`);$('g2').setAttribute('transform','translate(560 272)')}
+function go(i){
+  const T=TOURS[tour];st=Math.max(0,Math.min(T.s.length-1,i));const s=T.s[st];
+  [...$('tours').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==tour));
+  svg.dataset.fx=s.fx;
+  s.fx.includes('walk')?svg.setAttribute('data-walk',''):svg.removeAttribute('data-walk');
+  T.hp?svg.setAttribute('data-hp',''):svg.removeAttribute('data-hp');
+  $('stepn').textContent=`Étape ${st+1} sur ${T.s.length}`;
+  $('step').innerHTML=`<h3>${s.h}</h3><p>${s.t}</p><p class="ref">${s.ref}</p>`;
+  show(s.o,false);cam(s.r||O[s.o].r,1500);
+  move(walker,wp,s.w,170,p=>wp=p);
+  if(s.scape){const g=$('g2');g.setAttribute('transform','translate(560 272)');setTimeout(()=>{let p=[560,272];const pts=[[620,300],[800,300],[1000,300],[1200,300],[1700,280]];let k=0,t0=performance.now();(function f(n){const a=k?pts[k-1]:p,b=pts[k],d=Math.hypot(b[0]-a[0],b[1]-a[1]),q=Math.min(1,(n-t0)/(d/220*1000));g.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*q} ${a[1]+(b[1]-a[1])*q})`);if(q>=1){k++;t0=n;if(k>=pts.length)return}if(svg.dataset.fx.includes('scape'))requestAnimationFrame(f)})(t0)},RM?0:900)}
+}
+const play=$('play');
+function startTour(){play.textContent='❚❚ Pause';clearTimeout(timer);timer=setTimeout(tick,9000)}
+function tick(){const T=TOURS[tour];if(st>=T.s.length-1){stopTour();return}go(st+1);timer=setTimeout(tick,9000)}
+function stopTour(){clearTimeout(intro);clearTimeout(timer);timer=null;play.textContent='▶ Lecture'}
+play.onclick=()=>{if(timer)stopTour();else{if(st>=TOURS[tour].s.length-1){st=0;resetActors();go(0)}startTour()}};
+$('prev').onclick=()=>{stopTour();go(st-1)};
+$('next').onclick=()=>{stopTour();go(st+1)};
+document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key=='ArrowRight'){stopTour();go(st+1)}if(e.key=='ArrowLeft'){stopTour();go(st-1)}});
+
+setVB(O.camp.r);
+go(0);
+intro=RM?0:setTimeout(()=>{go(1);startTour()},2600);
+}
+</script>
+</body>
+</html>
