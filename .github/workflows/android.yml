@@ -53,4 +53,5 @@ jobs:
 
       - name: Avertissement si le paquet n'est pas signé
         if: env.UPLOAD_KEYSTORE_FILE == ''
-        run: echo "::warning::Le .aab n'est pas signé : ajoutez les secrets UPLOAD_KEYSTORE_* (voir PLAY_STORE.md) avant de l'envoyer sur la Play Console."
+        run: |
+          echo "::warning::Le .aab n'est pas signé ; ajoutez les secrets UPLOAD_KEYSTORE_* (voir PLAY_STORE.md) avant de l'envoyer sur la Play Console."
