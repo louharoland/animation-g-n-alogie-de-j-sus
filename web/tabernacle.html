@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le tabernacle de Moïse</title>
 <meta name="claude:search" content="Plan interactif et animé du tabernacle de Moïse, à l'échelle en coudées, au milieu du camp des douze tribus d'Israël. On clique sur chaque objet (porte, autel d'airain, cuve, chandelier, table des pains, autel des parfums, voile, arche de l'alliance, grand-prêtre, nuée) pour voir son illustration, ses dimensions, ses matériaux, son rôle et son sens dans le Nouveau Testament. Trois visites guidées animées : le chemin de l'adorateur vers la présence de Dieu, le Jour des Expiations (Lévitique 16) et le camp d'Israël (Nombres 2). Sanctuaire du désert, tente d'assignation.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#131117);--panel:light-dark(#f6f1e6,#1c1820);--ink:light-dark(#1f1a16,#eee8e0);--mut:light-dark(#685e52,#ada395);--line:light-dark(#dccfb8,#3a332c);
@@ -88,10 +87,11 @@ h2{font:700 15px "Source Sans 3",sans-serif;margin:4px 0 0;color:var(--mut)}
 @keyframes sm2{to{transform:scale(1.15);opacity:.55}}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}.left{border-right:0}#map{height:58vh;min-height:340px}aside{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.fl,.cl,.sm,.sm2,.fx-blood circle{animation:none!important}.sm{opacity:.5}.vh{transition:none}}
+header .home{display:inline-block;color:#fff;opacity:.85;font:600 14px "Source Sans 3",system-ui,sans-serif;text-decoration:none;margin-bottom:2px;min-height:24px}header .home:hover{opacity:1;text-decoration:underline}@media(max-width:600px){header{padding:10px 16px}header p{display:none}}
 </style>
 </head>
 <body>
-<header><div><h1>Le tabernacle de Moïse</h1><p>« Ils me feront un sanctuaire, et j’habiterai au milieu d’eux » (Exode 25:8). Plan à l’échelle, en coudées (1 coudée ≈ 45 cm).</p></div></header>
+<header><div><a class="home" href="index.html">‹ Toutes les animations</a><h1>Le tabernacle de Moïse</h1><p>« Ils me feront un sanctuaire, et j’habiterai au milieu d’eux » (Exode 25:8). Plan à l’échelle, en coudées (1 coudée ≈ 45 cm).</p></div></header>
 <main>
 <div class="left">
 <div class="tb">

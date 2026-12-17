@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+# Clés de signature : ne jamais les enregistrer dans le dépôt
+*.jks
+*.keystore
+keystore.properties

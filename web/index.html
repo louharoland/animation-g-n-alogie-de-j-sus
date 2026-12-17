@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Plan de Dieu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f2,#131117);--ink:light-dark(#1c1a22,#eeeaf2);--mut:light-dark(#625d6b,#a9a2b3);
+--redbg:light-dark(#7d0f24,#4a0a17);--line:light-dark(#e2dccf,#332e3a);--card:light-dark(#ffffff,#1c1920);--gold:light-dark(#9a6b00,#e6b84d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+header{background:var(--redbg);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 22px 26px;text-align:center}
+h1{font:700 clamp(28px,7vw,44px)/1.1 "Cinzel",serif;margin:0 0 8px;letter-spacing:.02em}
+header p{margin:0 auto;max-width:560px;opacity:.9}
+main{max-width:980px;margin:0 auto;padding:20px 16px 8px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+a.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pic{height:132px;display:block;width:100%}
+.txt{padding:14px 16px 16px}
+h2{font:700 19px/1.25 "Cinzel",serif;margin:0 0 6px}
+.txt p{margin:0;color:var(--mut);font-size:15px}
+.tag{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;color:var(--gold)}
+footer{max-width:980px;margin:0 auto;padding:12px 18px calc(28px + env(safe-area-inset-bottom));color:var(--mut);font-size:14px}
+footer details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Le Plan de Dieu</h1>
+<p>Quatre animations pour parcourir la Bible, de la Genèse aux Évangiles : la lignée de Jésus, les alliances qui relient son histoire, et les sanctuaires où Dieu a habité au milieu de son peuple.</p>
+</header>
+<main>
+<a class="card" href="genealogie.html">
+<svg class="pic" viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="132" fill="#2a1a10"/><g stroke="#e6b84d" stroke-width="2" fill="none"><path d="M150 120V20M150 90l-60-30M150 90l60-30M150 60l-40-22M150 60l40-22M90 60l-30-20M210 60l30-20"/></g><g fill="#e6b84d"><circle cx="150" cy="20" r="7"/><circle cx="150" cy="60" r="5"/><circle cx="150" cy="90" r="5"/><circle cx="90" cy="60" r="4"/><circle cx="210" cy="60" r="4"/><circle cx="110" cy="38" r="4"/><circle cx="190" cy="38" r="4"/><circle cx="60" cy="40" r="3"/><circle cx="240" cy="40" r="3"/></g><circle cx="150" cy="120" r="6" fill="#fff"/></svg>
+<div class="txt"><h2>La généalogie de Jésus</h2><p>61 générations, d’Adam à Bethléem, avec les grandes branches de l’Ancien Testament et les femmes de la lignée.</p><span class="tag">Arbre animé ›</span></div></a>
+<a class="card" href="plan.html">
+<svg class="pic" viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="132" fill="#1d1430"/><g stroke-width="1.6" fill="none" opacity=".9"><path d="M40 90L100 40L160 80L220 30L270 70" stroke="#e5506b"/><path d="M40 90L110 105L160 80L230 100L270 70" stroke="#5bbcc8"/><path d="M100 40L110 105M220 30L230 100" stroke="#b897ee"/></g><g fill="#fff"><circle cx="40" cy="90" r="6"/><circle cx="100" cy="40" r="5"/><circle cx="160" cy="80" r="6"/><circle cx="220" cy="30" r="5"/><circle cx="270" cy="70" r="7" fill="#e6b84d"/><circle cx="110" cy="105" r="4"/><circle cx="230" cy="100" r="4"/></g></svg>
+<div class="txt"><h2>Le fil du plan de Dieu</h2><p>Liens de sang, mariages, alliances et accomplissements entre 80 personnages et peuples, de la Genèse aux Actes.</p><span class="tag">Réseau et récit ›</span></div></a>
+<a class="card" href="tabernacle.html">
+<svg class="pic" viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="132" fill="#e8d4a6"/><rect x="40" y="26" width="220" height="80" fill="#fffdf6" stroke="#9a7410" stroke-width="2"/><rect x="70" y="50" width="90" height="32" fill="#d4a419"/><rect x="70" y="50" width="30" height="32" fill="#9a7410"/><rect x="200" y="58" width="16" height="16" fill="#a8632a"/><circle cx="180" cy="66" r="5" fill="#a8632a"/><rect x="258" y="50" width="4" height="32" fill="#1f3f99"/></svg>
+<div class="txt"><h2>Le tabernacle de Moïse</h2><p>Plan à l’échelle, 14 objets à toucher et 3 visites animées, du parvis jusqu’au Saint des saints.</p><span class="tag">Plan interactif ›</span></div></a>
+<a class="card" href="sanctuaires3d.html">
+<svg class="pic" viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3e6"/><stop offset="1" stop-color="#f3e3bd"/></linearGradient></defs><rect width="300" height="132" fill="url(#sk)"/><path d="M0 110L300 96V132H0Z" fill="#d9c08a"/><path d="M90 104V52L160 40L230 50V100Z" fill="#efe2c4" stroke="#b9a37a"/><path d="M160 40L230 50L230 100L160 108Z" fill="#d9c9a4"/><rect x="132" y="70" width="14" height="36" fill="#d4a419"/><rect x="236" y="60" width="6" height="40" fill="#b07a2a"/><rect x="250" y="62" width="6" height="40" fill="#b07a2a"/></svg>
+<div class="txt"><h2>Le tabernacle et le Temple en 3D</h2><p>Deux maquettes à faire tourner : la tente du désert et le Temple de Salomon, avec 4 visites guidées.</p><span class="tag">Maquettes 3D ›</span></div></a>
+</main>
+<footer>
+<details>
+<summary>À propos</summary>
+<p>Citations bibliques d’après les traductions françaises courantes ; les détails que la Bible ne précise pas (forme des chérubins, hauteur du chandelier, épaisseur des murs) suivent les reconstitutions habituelles.</p>
+<p>L’application fonctionne sans connexion. Elle ne collecte aucune donnée, n’affiche aucune publicité et ne demande aucune autorisation.</p>
+<p><a href="confidentialite.html" style="color:inherit">Politique de confidentialité</a></p>
+<p>Moteur 3D : three.js (licence MIT). Polices : Cinzel et Source Sans 3 (licence SIL Open Font).</p>
+</details>
+</footer>
+</body>
+</html>

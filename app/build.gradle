@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signature « upload » pour le Play Store : lue dans des variables d'environnement
+// (secrets GitHub Actions), jamais dans le dépôt.
+def ks = System.getenv('UPLOAD_KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.louharoland.plandedieu'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.louharoland.plandedieu'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+
+    signingConfigs {
+        if (ks) {
+            upload {
+                storeFile file(ks)
+                storePassword System.getenv('UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ks) signingConfig signingConfigs.upload
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Les pages HTML du dossier web/ sont embarquées telles quelles dans l'application.
+    sourceSets {
+        main.assets.srcDirs = ['../web']
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}

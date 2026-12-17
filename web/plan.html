@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le fil du plan de Dieu</title>
 <meta name="claude:search" content="Carte animée et interactive des liens entre les personnages et les peuples de la Bible, de la Genèse aux Actes : liens de sang, mariages, alliances de Dieu, rencontres et conflits, annonces et accomplissements. Un récit en 12 étapes montre comment la promesse d'Éden, les alliances avec Noé, Abraham, Moïse et David et la nouvelle alliance convergent vers Jésus puis s'ouvrent aux nations. On peut cliquer sur chaque personnage pour voir toutes ses connexions, filtrer par type de lien et zoomer. Sorte de réseau ou de graphe biblique.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#131117);--band:light-dark(#f4f2ee,#1b1820);--band2:light-dark(#fbeef0,#2a1419);
@@ -77,10 +76,11 @@ h3{font:700 15px "Source Sans 3",sans-serif;margin:10px 0 0;color:var(--mut)}
 .n .ring{transform-box:fill-box;transform-origin:center}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}.left{border-right:0;border-bottom:1px solid var(--line)}#stage{height:60vh;min-height:340px}aside{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.e,.n,.el{transition:none!important}.n .ring{animation:none!important}}
+header .home{display:inline-block;color:#fff;opacity:.85;font:600 14px "Source Sans 3",system-ui,sans-serif;text-decoration:none;margin-bottom:2px;min-height:24px}header .home:hover{opacity:1;text-decoration:underline}@media(max-width:600px){header{padding:10px 16px}header p{display:none}}
 </style>
 </head>
 <body>
-<header><div><h1>Le fil du plan de Dieu</h1><p>Liens de sang, mariages, alliances, rencontres et accomplissements entre les personnages et les peuples de la Bible, de la Genèse aux Actes.</p></div></header>
+<header><div><a class="home" href="index.html">‹ Toutes les animations</a><h1>Le fil du plan de Dieu</h1><p>Liens de sang, mariages, alliances, rencontres et accomplissements entre les personnages et les peuples de la Bible, de la Genèse aux Actes.</p></div></header>
 <main>
 <div class="left">
 <div class="bar" id="filters"></div>

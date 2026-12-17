@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Généalogie de Jésus depuis Adam</title>
 <meta name="claude:search" content="Animation interactive de la généalogie de Jésus, d'Adam à Bethléem, d'après Genèse, Ruth, Chroniques, Matthieu 1 et Luc 3. Un arbre généalogique se dessine génération par génération : le tronc rouge suit la lignée, les branches montrent Caïn, Abel, les fils de Noé, Lot, Ismaël, Ésaü, les douze tribus, Moïse, Aaron, Saül et les fils de David. On lance, met en pause, avance pas à pas et clique sur chaque personnage pour lire sa fiche.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#131117);--band:light-dark(#f4f2ee,#1b1820);
@@ -67,10 +66,11 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .rb.on{transition-delay:.35s}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:360px;border-right:0;border-bottom:1px solid var(--line)}aside{height:auto;min-height:0}}
 @media(prefers-reduced-motion:reduce){.r,.ln,.bar i{transition:none!important}}
+header .home{display:inline-block;color:#fff;opacity:.85;font:600 14px "Source Sans 3",system-ui,sans-serif;text-decoration:none;margin-bottom:2px;min-height:24px}header .home:hover{opacity:1;text-decoration:underline}@media(max-width:600px){header{padding:10px 16px}header p{display:none}}
 </style>
 </head>
 <body>
-<header><div><h1>La généalogie de Jésus, d’Adam à Bethléem</h1><p>61 générations, de la Genèse à Matthieu 1 et Luc 3, avec les grandes branches de l’Ancien Testament.</p></div></header>
+<header><div><a class="home" href="index.html">‹ Toutes les animations</a><h1>La généalogie de Jésus, d’Adam à Bethléem</h1><p>61 générations, de la Genèse à Matthieu 1 et Luc 3, avec les grandes branches de l’Ancien Testament.</p></div></header>
 <main>
 <div id="stage" tabindex="0" aria-label="Arbre généalogique animé"></div>
 <aside>

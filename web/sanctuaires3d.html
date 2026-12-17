@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le tabernacle et le Temple en 3D</title>
 <meta name="claude:search" content="Reconstitution 3D interactive du tabernacle de Moïse et du Temple de Salomon, à l'échelle en coudées. On tourne autour des bâtiments, on coupe les murs pour voir l'intérieur, on clique sur chaque objet (arche de l'alliance, chandelier, table des pains, autel d'airain, mer d'airain, colonnes Jakin et Boaz, chérubins) pour lire sa fiche, et on suit des visites guidées animées : le chemin vers la présence de Dieu, le Jour des Expiations, la visite du Temple, de la dédicace à la ruine. Maquette 3D biblique, sanctuaire, Jérusalem, mont Morija.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#131117);--panel:light-dark(#f6f1e6,#1c1820);--ink:light-dark(#1f1a16,#eee8e0);--mut:light-dark(#685e52,#ada395);--line:light-dark(#dccfb8,#3a332c);
@@ -62,10 +61,11 @@ h2{font:700 15px "Source Sans 3",sans-serif;margin:4px 0 0;color:var(--mut)}
 .cmp .r.t i{background:var(--gold)}
 .note{font-size:13px;color:var(--mut);margin:auto 0 0}
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}#stage{height:62vh;min-height:360px}aside{height:auto;min-height:0}}
+header .home{display:inline-block;color:#fff;opacity:.85;font:600 14px "Source Sans 3",system-ui,sans-serif;text-decoration:none;margin-bottom:2px;min-height:24px}header .home:hover{opacity:1;text-decoration:underline}@media(max-width:600px){header{padding:10px 16px}header p{display:none}}
 </style>
 </head>
 <body>
-<header><div><h1>Le tabernacle et le Temple en 3D</h1><p>Deux maquettes à l’échelle (1 coudée ≈ 45 cm) : la tente du désert (Exode 25–40) et la maison bâtie par Salomon sur le mont Morija (1 Rois 6–8).</p></div></header>
+<header><div><a class="home" href="index.html">‹ Toutes les animations</a><h1>Le tabernacle et le Temple en 3D</h1><p>Deux maquettes à l’échelle (1 coudée ≈ 45 cm) : la tente du désert (Exode 25–40) et la maison bâtie par Salomon sur le mont Morija (1 Rois 6–8).</p></div></header>
 <main>
 <div id="stage">
 <div class="tb">
@@ -92,8 +92,8 @@ h2{font:700 15px "Source Sans 3",sans-serif;margin:4px 0 0;color:var(--mut)}
 <p class="note">Maquettes de reconstitution : le texte biblique donne la plupart des dimensions, mais pas toutes (hauteur du chandelier, forme exacte des chérubins, épaisseur des murs). Ces détails suivent les reconstitutions courantes. Citations : Bible Louis Segond.</p>
 </aside>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
 <script>
 {
 const $=q=>document.getElementById(q);
